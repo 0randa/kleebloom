@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code Telephone reveal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f8fafc}
+a{color:#475569;text-decoration:none}a:hover{color:#0f172a}
+:focus-visible{outline:3px solid #65a30d;outline-offset:2px}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+input[type=range]{accent-color:#4d7c0f}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #f8fafc; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f172a">
+  <nav style="border-bottom: 1px solid #e2e8f0; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-weight: 600">
+    <div style="display: flex; gap: 24px; align-items: center">
+      <a href="#">Home</a><a href="#">Problems</a><a href="#">Shop</a>
+      <a href="#" aria-current="page" style="color: #0f172a; border-bottom: 2px solid #4d7c0f; padding-bottom: 2px">Telephone</a>
+    </div>
+    <span style="color: #475569">Room <b style="color: #0f172a; font-family: ui-monospace, Menlo, monospace">KQ7P</b></span>
+  </nav>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+    <header style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-size: 32px; line-height: 1.1; font-weight: 900; letter-spacing: -0.02em">{{ heading }}</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #334155">The prompt {{ owner }} got: {{ prompt }}</p>
+      </div>
+      <div role="group" aria-label="Whose chain to follow" style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{ chains }}" as="c" hint-placeholder-count="4">
+          <sc-if value="{{ c.selected }}" hint-placeholder-val="{{ false }}">
+            <button type="button" aria-pressed="true" onClick="{{ c.pick }}" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 4px 14px 4px 6px; font-weight: 800; color: #0f172a; background: #ecfccb; border: 2px solid #0f172a; border-radius: 12px"><img src="{{ c.avatar }}" alt="" style="width: 30px; height: 30px">{{ c.name }}</button>
+          </sc-if>
+          <sc-if value="{{ c.unselected }}" hint-placeholder-val="{{ true }}">
+            <button type="button" aria-pressed="false" onClick="{{ c.pick }}" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 4px 14px 4px 6px; font-weight: 700; color: #334155; background: #fff; border: 2px solid #cbd5e1; border-radius: 12px"><img src="{{ c.avatar }}" alt="" style="width: 30px; height: 30px">{{ c.name }}</button>
+          </sc-if>
+        </sc-for>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <ol aria-label="The chain, round by round" style="flex: 999 1 560px; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+          <sc-if value="{{ s.future }}" hint-placeholder-val="{{ false }}">
+            <li style="padding: 12px 16px; border: 2px dashed #cbd5e1; border-radius: 14px; font-size: 15px; font-weight: 700; color: #475569">{{ s.label }}: {{ s.who }} {{ s.nextVerb }}</li>
+          </sc-if>
+          <sc-if value="{{ s.shown }}" hint-placeholder-val="{{ true }}">
+            <li aria-current="{{ s.ariaCurrent }}" style="{{ s.cardStyle }}">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <img src="{{ s.avatar }}" alt="" style="width: 36px; height: 36px">
+                <h2 style="margin: 0; font-size: 17px; font-weight: 900">{{ s.label }}: {{ s.who }} {{ s.verb }}</h2>
+              </div>
+              <sc-if value="{{ s.isCode }}" hint-placeholder-val="{{ true }}">
+                <pre style="margin: 0; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font: 15px/1.6 ui-monospace, Menlo, monospace; color: #0f172a; overflow-x: auto">{{ s.text }}</pre>
+              </sc-if>
+              <sc-if value="{{ s.isWords }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; font-family: Gaegu, 'Comic Sans MS', cursive; font-size: 26px; line-height: 1.25; color: #0f172a">“{{ s.text }}”</p>
+              </sc-if>
+              <sc-if value="{{ s.isTest }}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <code style="font: 16px/1.5 ui-monospace, Menlo, monospace; font-weight: 700">{{ s.call }}</code>
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                    <div style="padding: 10px 12px; border: 2px solid #e2e8f0; border-radius: 10px"><div style="font-size: 14px; color: #475569">{{ s.aWho }}'s original gives</div><div style="font: 800 20px/1.3 ui-monospace, Menlo, monospace">{{ s.aGot }}</div></div>
+                    <div style="padding: 10px 12px; border: 2px solid #e2e8f0; border-radius: 10px"><div style="font-size: 14px; color: #475569">{{ s.bWho }}'s rebuild gives</div><div style="font: 800 20px/1.3 ui-monospace, Menlo, monospace">{{ s.bGot }}</div></div>
+                  </div>
+                  <p style="{{ s.verdictStyle }}">{{ s.verdict }}</p>
+                </div>
+              </sc-if>
+            </li>
+          </sc-if>
+        </sc-for>
+      </ol>
+
+      <aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px; padding: 20px; background: #fff; border: 2px solid #e2e8f0; border-radius: 16px">
+        <p aria-live="polite" style="margin: 0; min-height: 96px; font-size: 18px; line-height: 1.45; color: #0f172a">{{ narration }}</p>
+
+        <div role="toolbar" aria-label="Playback" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+          <button type="button" aria-label="Back to the start" title="Back to the start" onClick="{{ rewind }}" disabled="{{ atStart }}" style="width: 44px; height: 44px; display: grid; place-items: center; color: #0f172a; background: #fff; border: 2px solid #cbd5e1; border-radius: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 5l-9 7 9 7z"/></svg></button>
+          <button type="button" aria-label="Previous step" title="Previous step" onClick="{{ back }}" disabled="{{ atStart }}" style="width: 44px; height: 44px; display: grid; place-items: center; color: #0f172a; background: #fff; border: 2px solid #cbd5e1; border-radius: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" aria-label="{{ playLabel }}" onClick="{{ togglePlay }}" style="width: 56px; height: 56px; display: grid; place-items: center; color: #fff; background: #4d7c0f; border: 2px solid #0f172a; border-radius: 14px">
+            <sc-if value="{{ showPlay }}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></sc-if>
+            <sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></sc-if>
+            <sc-if value="{{ showReplay }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg></sc-if>
+          </button>
+          <button type="button" aria-label="Next step" title="Next step" onClick="{{ next }}" disabled="{{ atEnd }}" style="width: 44px; height: 44px; display: grid; place-items: center; color: #0f172a; background: #fff; border: 2px solid #cbd5e1; border-radius: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" aria-label="Skip to the result" title="Skip to the result" onClick="{{ finish }}" disabled="{{ atEnd }}" style="width: 44px; height: 44px; display: grid; place-items: center; color: #0f172a; background: #fff; border: 2px solid #cbd5e1; border-radius: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+            <label for="scrub" style="font-size: 14px; font-weight: 700; color: #334155">Step</label>
+            <span style="font-size: 14px; color: #475569; font-variant-numeric: tabular-nums">{{ step }} of 5</span>
+          </div>
+          <input id="scrub" type="range" min="1" max="5" step="1" value="{{ step }}" onChange="{{ scrub }}" aria-valuetext="{{ stepText }}" style="width: 100%; height: 24px; margin: 0">
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px">
+          <label for="speed" style="font-size: 14px; font-weight: 700; color: #334155">Speed</label>
+          <select id="speed" value="{{ speedStr }}" onChange="{{ setSpeed }}" style="min-height: 44px; padding: 0 10px; font: inherit; font-size: 15px; color: #0f172a; background: #fff; border: 2px solid #64748b; border-radius: 10px">
+            <option value="0.5">Slow</option>
+            <option value="1">Normal</option>
+            <option value="2">Fast</option>
+          </select>
+        </div>
+
+        <a href="Main.dc.html" style="margin-top: 4px; font-weight: 700; color: #3f6212; text-decoration: underline; text-underline-offset: 3px">Back to the lobby</a>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+var AV = {
+  mango: '../../../frontend/src/assets/shop_items/flower_1.png',
+  pixel: '../../../frontend/src/assets/shop_items/flower_2.png',
+  sam: '../../../frontend/src/assets/shop_items/flower_3.png',
+  juno: '../../../frontend/src/assets/shop_items/flower_5.png'
+};
+
+// One chain per author. Steps: write, describe, rebuild, describe, then the test.
+var CHAINS = [
+  {
+    owner: 'mango', order: ['mango', 'pixel', 'sam', 'juno'],
+    prompt: 'Return the second-largest number in a list, ignoring repeats.',
+    texts: [
+      'def f(xs):\n    unique = sorted(set(xs))\n    if len(unique) < 2:\n        return None\n    return unique[-2]',
+      'takes a list of numbers and gives back the second biggest one',
+      'def f(nums):\n    nums.remove(max(nums))\n    return max(nums)',
+      'removes the biggest number, then gives back the biggest of what is left'
+    ],
+    call: 'f([5, 5, 3])', aGot: '3', bGot: '5', broke: true,
+    verdict: 'The meaning slipped in round 2.',
+    narration: [
+      'mango wrote a function for the prompt. set(xs) is the part that ignores repeats.',
+      'pixel described it, but "ignoring repeats" didn\'t make it into the words.',
+      'sam rebuilt it from pixel\'s words alone: drop the biggest, return the next biggest.',
+      'juno described sam\'s code exactly right. The bug was already baked in.',
+      'On [5, 5, 3] mango\'s gives 3 and sam\'s gives 5. The repeated 5 is still there after one remove.'
+    ]
+  },
+  {
+    owner: 'pixel', order: ['pixel', 'sam', 'juno', 'mango'],
+    prompt: 'Check whether a word reads the same both ways.',
+    texts: [
+      'def f(s):\n    s = s.lower()\n    return s == s[::-1]',
+      'says yes if the word is the same backwards, ignoring capitals',
+      'def f(word):\n    w = word.lower()\n    return w == \'\'.join(reversed(w))',
+      'lowercases it and checks it matches itself reversed'
+    ],
+    call: 'f("Racecar")', aGot: 'True', bGot: 'True', broke: false,
+    verdict: 'It made it through all four rounds.',
+    narration: [
+      'pixel wrote a palindrome check that ignores capitals.',
+      'sam kept the detail that matters: ignoring capitals.',
+      'juno rebuilt it a different way, with reversed() instead of a slice.',
+      'mango described juno\'s code, and it still says the same thing.',
+      'Both give True for "Racecar". Different code, same meaning.'
+    ]
+  },
+  {
+    owner: 'sam', order: ['sam', 'juno', 'mango', 'pixel'],
+    prompt: 'Add up the even numbers in a list.',
+    texts: [
+      'def f(xs):\n    return sum(x for x in xs if x % 2 == 0)',
+      'adds up every even one',
+      'def f(xs):\n    return sum(xs[::2])',
+      'adds up every other item, starting from the first'
+    ],
+    call: 'f([1, 2, 3, 4])', aGot: '6', bGot: '4', broke: true,
+    verdict: 'The meaning slipped in round 3.',
+    narration: [
+      'sam wrote a function that adds up even numbers.',
+      'juno said "every even one", which is true but could mean even positions.',
+      'mango read it as positions and summed every other item.',
+      'pixel described mango\'s code accurately, so the slip stuck.',
+      'On [1, 2, 3, 4] sam\'s gives 6 and mango\'s gives 4.'
+    ]
+  },
+  {
+    owner: 'juno', order: ['juno', 'mango', 'pixel', 'sam'],
+    prompt: 'Find the longest word in a list.',
+    texts: [
+      'def f(words):\n    return max(words, key=len)',
+      'finds the word that is the biggest',
+      'def f(words):\n    return max(words)',
+      'gives back the word that comes last alphabetically'
+    ],
+    call: 'f(["fig", "banana", "kiwi"])', aGot: '"banana"', bGot: '"kiwi"', broke: true,
+    verdict: 'The meaning slipped in round 2.',
+    narration: [
+      'juno wrote a function that finds the longest word.',
+      'mango said "biggest" and lost the word "longest".',
+      'pixel took "biggest" as max(), which compares words alphabetically.',
+      'sam spotted what pixel\'s code really does.',
+      'juno\'s gives "banana", pixel\'s gives "kiwi".'
+    ]
+  }
+];
+
+var LABELS = ['Round 1', 'Round 2', 'Round 3', 'Round 4', 'The test'];
+var VERBS = ['wrote', 'described it', 'rebuilt it', 'described it'];
+var NEXT = ['writes', 'describes it next', 'rebuilds it next', 'describes it next'];
+var CARD = 'display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #fff; border-radius: 14px; ';
+var CUR = CARD + 'border: 2px solid #0f172a; box-shadow: 3px 3px 0 #0f172a';
+var PAST = CARD + 'border: 2px solid #e2e8f0';
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { chain: 0, step: 1, playing: false, speed: 1 };
+    this.timer = null;
+  }
+
+  componentWillUnmount() { clearTimeout(this.timer); }
+
+  go(step) {
+    clearTimeout(this.timer);
+    this.setState({ step: Math.max(1, Math.min(5, step)), playing: false });
+  }
+
+  schedule() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      var next = this.state.step + 1;
+      this.setState({ step: next, playing: next < 5 }, () => {
+        if (this.state.playing) this.schedule();
+      });
+    }, 2400 / this.state.speed);
+  }
+
+  renderVals() {
+    var st = this.state;
+    var ch = CHAINS[st.chain];
+    var atEnd = st.step >= 5;
+    var steps = LABELS.map((label, i) => {
+      var n = i + 1;
+      var test = i === 4;
+      var who = test ? '' : ch.order[i];
+      return {
+        label: label,
+        who: test ? 'run both' : who,
+        verb: test ? 'on the same input' : VERBS[i],
+        nextVerb: test ? 'on the same input' : NEXT[i],
+        avatar: test ? AV[ch.owner] : AV[who],
+        future: n > st.step,
+        shown: n <= st.step,
+        ariaCurrent: n === st.step ? 'step' : 'false',
+        cardStyle: n === st.step ? CUR : PAST,
+        isCode: !test && i % 2 === 0,
+        isWords: !test && i % 2 === 1,
+        isTest: test,
+        text: test ? '' : ch.texts[i],
+        call: ch.call,
+        aWho: ch.order[0], aGot: ch.aGot,
+        bWho: ch.order[2], bGot: ch.bGot,
+        verdict: ch.verdict,
+        verdictStyle: 'margin: 0; font-size: 17px; font-weight: 900; color: ' + (ch.broke ? '#b91c1c' : '#3f6212')
+      };
+    });
+
+    return {
+      heading: 'Follow ' + ch.owner + '’s code',
+      owner: ch.owner,
+      prompt: ch.prompt,
+      chains: CHAINS.map((c, i) => ({
+        name: c.owner,
+        avatar: AV[c.owner],
+        selected: i === st.chain,
+        unselected: i !== st.chain,
+        pick: () => { clearTimeout(this.timer); this.setState({ chain: i, step: 1, playing: false }); }
+      })),
+      steps: steps,
+      step: st.step,
+      stepText: LABELS[st.step - 1],
+      narration: ch.narration[st.step - 1],
+      atStart: st.step <= 1,
+      atEnd: atEnd,
+      playing: st.playing,
+      showPlay: !st.playing && !atEnd,
+      showReplay: !st.playing && atEnd,
+      playLabel: st.playing ? 'Pause' : (atEnd ? 'Replay from the start' : 'Play'),
+      speedStr: String(st.speed),
+      rewind: () => this.go(1),
+      back: () => this.go(st.step - 1),
+      next: () => this.go(st.step + 1),
+      finish: () => this.go(5),
+      scrub: (e) => this.go(Number(e.target.value)),
+      setSpeed: (e) => this.setState({ speed: Number(e.target.value) }),
+      togglePlay: () => {
+        if (st.playing) { clearTimeout(this.timer); this.setState({ playing: false }); return; }
+        this.setState({ step: atEnd ? 1 : st.step, playing: true }, () => this.schedule());
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
