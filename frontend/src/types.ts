@@ -115,3 +115,24 @@ export interface UnlockResponse {
 export function unplaced(item: ShopItem): number {
   return item.quantity - item.placed
 }
+
+export interface TelephoneRoomSummary {
+  id: string
+  code: string
+  host_id: string
+  round: number
+}
+
+export interface TelephonePlayer {
+  user_id: string
+  username: string
+  seat: number
+}
+
+export interface TelephoneRoom extends TelephoneRoomSummary {
+  players: TelephonePlayer[]
+  seat: number
+  has_submitted: boolean
+  submitted_seats: number[]
+  previous_turn: { seat: number; text: string } | null
+}
