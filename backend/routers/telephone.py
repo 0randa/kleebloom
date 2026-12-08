@@ -3,6 +3,7 @@ import secrets
 from fastapi import APIRouter, HTTPException
 
 from deps import Conn, CurrentUser
+from models import TelephoneTurnRequest
 import queries.telephone
 
 router = APIRouter(prefix="/rooms", tags=["telephone"])
@@ -31,3 +32,55 @@ async def join_room(code: str, conn: Conn, user: CurrentUser):
     if len(players) == 3:
         room = await queries.telephone.start_room(conn, room["id"])
     return room
+
+
+@router.get("/{code}")
+async def get_room(code: str, conn: Conn, user: CurrentUser):
+    room = await queries.telephone.get_room(conn, code.strip().upper())
+    if room is None:
+        raise HTTPException(status_code=404, detail="Room not found")
+    player = await queries.telephone.get_player(conn, room["id"], user.id)
+    if player is None:
+        raise HTTPException(status_code=403, detail="You are not in this room")
+
+    submitted = await queries.telephone.submitted_seats(conn, room["id"], room["round"])
+    previous_turn = None
+    if 2 <= room["round"] <= 4:
+        # On the same chain, the previous round's author is one seat to the left.
+        previous_seat = (player["seat"] - 1) % 4
+        previous_turn = await queries.telephone.get_turn(
+            conn, room["id"], room["round"] - 1, previous_seat
+        )
+    return {
+        **room,
+        "players": await queries.telephone.list_players(conn, room["id"]),
+        "seat": player["seat"],
+        "has_submitted": player["seat"] in submitted,
+        "submitted_seats": submitted,
+        "previous_turn": previous_turn,
+    }
+
+
+@router.post("/{code}/turns")
+async def submit_turn(code: str, body: TelephoneTurnRequest, conn: Conn, user: CurrentUser):
+    room = await queries.telephone.get_room(conn, code.strip().upper())
+    if room is None:
+        raise HTTPException(status_code=404, detail="Room not found")
+    player = await queries.telephone.get_player(conn, room["id"], user.id)
+    if player is None:
+        raise HTTPException(status_code=403, detail="You are not in this room")
+    if body.round != room["round"]:
+        raise HTTPException(status_code=409, detail="This round is not active")
+
+    saved = await queries.telephone.save_turn(
+        conn, room["id"], body.round, player["seat"], body.text
+    )
+    if not saved:
+        raise HTTPException(status_code=409, detail="You already handed in this round")
+
+    # shortcut: demo hand-ins are sequential; simultaneous hand-ins need coordination.
+    submitted = await queries.telephone.submitted_seats(conn, room["id"], body.round)
+    round_number = room["round"]
+    if len(submitted) == 4:
+        round_number = await queries.telephone.advance_round(conn, room["id"], body.round)
+    return {"round": round_number}

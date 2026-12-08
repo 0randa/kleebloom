@@ -69,3 +69,65 @@ async def start_room(conn: psycopg.AsyncConnection[DictRow], room_id: UUID) -> d
     ).fetchone()
     assert room is not None
     return room
+
+
+async def get_player(
+    conn: psycopg.AsyncConnection[DictRow], room_id: UUID, user_id: UUID
+) -> dict | None:
+    return await (
+        await conn.execute(
+            "select seat from room_players where room_id = %s and user_id = %s",
+            (room_id, user_id),
+        )
+    ).fetchone()
+
+
+async def get_turn(
+    conn: psycopg.AsyncConnection[DictRow], room_id: UUID, round_number: int, seat: int
+) -> dict | None:
+    return await (
+        await conn.execute(
+            "select seat, text from turns where room_id = %s and round = %s and seat = %s",
+            (room_id, round_number, seat),
+        )
+    ).fetchone()
+
+
+async def submitted_seats(
+    conn: psycopg.AsyncConnection[DictRow], room_id: UUID, round_number: int
+) -> list[int]:
+    rows = await (
+        await conn.execute(
+            "select seat from turns where room_id = %s and round = %s order by seat",
+            (room_id, round_number),
+        )
+    ).fetchall()
+    return [row["seat"] for row in rows]
+
+
+async def save_turn(
+    conn: psycopg.AsyncConnection[DictRow], room_id: UUID, round_number: int, seat: int, text: str
+) -> bool:
+    row = await (
+        await conn.execute(
+            """
+            insert into turns (room_id, round, seat, text) values (%s, %s, %s, %s)
+            on conflict (room_id, round, seat) do nothing returning seat
+            """,
+            (room_id, round_number, seat, text),
+        )
+    ).fetchone()
+    return row is not None
+
+
+async def advance_round(
+    conn: psycopg.AsyncConnection[DictRow], room_id: UUID, round_number: int
+) -> int:
+    row = await (
+        await conn.execute(
+            "update rooms set round = round + 1 where id = %s and round = %s returning round",
+            (room_id, round_number),
+        )
+    ).fetchone()
+    assert row is not None
+    return row["round"]
