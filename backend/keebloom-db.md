@@ -33,6 +33,9 @@ decoration gameplay the database is ready for but no route serves yet, and
 | [`key_unlocks`](#key_unlocks) | Which keys a user has unlocked |
 | [`key_decor`](#key_decor) | How each key on a user's keyboard is dressed |
 | [`key_presses`](#key_presses) | Per-user, per-key typing counts |
+| [`rooms`](#rooms) | Code Telephone games: join code, host and current round |
+| [`room_players`](#room_players) | Who sits in which seat of a room |
+| [`turns`](#turns) | Every hand-in: one per player per round |
 
 ### The keyboard farm, in one paragraph
 
@@ -350,6 +353,82 @@ the length check is only a sanity guard.
 
 ---
 
+## Code Telephone
+
+The four-player minigame under the Telephone tab (rules in the root
+[README](../README.md#code-telephone)). Routes are in
+[`routers/telephone.py`](./routers/telephone.py), SQL in
+[`queries/telephone.py`](./queries/telephone.py).
+
+## `rooms`
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `id` | `uuid` | PK, default `gen_random_uuid()` | |
+| `code` | `text` | not null, unique | 4-character join code, e.g. `FDE6` - two random bytes as upper-case hex. `create_room` picks again on a clash |
+| `host_id` | `uuid` | not null, -> `users(id)` | Whoever created the room; they take seat 0. No host-only actions yet |
+| `round` | `integer` | not null, default `0` | `0` waiting room, `1`-`4` playing, `5` finished (the reveal) |
+
+## `room_players`
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `room_id` | `uuid` | PK (1/2), -> `rooms(id)` on delete cascade | |
+| `user_id` | `uuid` | PK (2/2), -> `users(id)` | One seat per user per room |
+| `seat` | `integer` | not null, unique with `room_id` | `0`-`3` in join order |
+
+`add_player` gives the next seat as "how many players are already here". The
+fourth join also sets `rooms.round` to `1`, which starts the game. A user who
+is already seated (say, after a refresh) gets the room back from the join
+route unchanged, before the "room is full" check.
+
+## `turns`
+
+| Column | Type | Constraints | Notes |
+|---|---|---|---|
+| `room_id` | `uuid` | not null, -> `rooms(id)` on delete cascade | |
+| `round` | `integer` | not null, unique with `room_id` and `seat` | `1`-`4` |
+| `seat` | `integer` | not null | The **author's** seat, not the chain |
+| `text` | `text` | not null | Code in rounds 1 and 3, a plain-English description in rounds 2 and 4 |
+
+The unique constraint is "one hand-in per player per round". `save_turn` uses
+`on conflict do nothing`, so a second hand-in gets a 409 and the first one is
+kept.
+
+### Chains are derived, not stored
+
+There's no chain column. In round `r` the player in seat `s` reads the turn
+that seat `(s - 1) % 4` handed in for round `r - 1`, so a chain moves one seat
+along each round: chain `i` is seat `i` in round 1, seat `i + 1` in round 2,
+and so on. The same rule tells `GET /rooms/{code}` which single turn to show as
+`previous_turn`, and lets it build all four `chains` once the room hits round
+5. Like `placed` in the shop, it's counted rather than stored, so the two
+can't disagree.
+
+### Advancing a round
+
+After saving a turn, `submit_turn` counts the round's turns and calls
+`advance_round` when there are four. Its
+`update ... set round = round + 1 where id = %s and round = %s` only matches
+the round it was asked about, so a second advance does nothing and just
+reports the room's current round.
+
+Each request runs in its own transaction, so two final hand-ins that overlap
+can each count only three committed turns, and then neither advances. To catch
+that, `GET /rooms/{code}` also advances when it sees four turns, so a stall
+clears on the next 2-second poll. There are no locks.
+
+### Known shortcuts
+
+- Two joins at the same moment can pick the same seat. `unique (room_id, seat)`
+  rejects the second, which surfaces as a server error, rather than seating two
+  people in one place.
+- Players can't leave or be removed, and nothing ever deletes a room.
+- `host_id` and `room_players.user_id` don't cascade, so deleting a user who
+  has played would fail. Nothing deletes users today.
+
+---
+
 ## Relationships
 
 - `sessions.user_id` -> `users.id`
@@ -364,6 +443,10 @@ the length check is only a sanity guard.
 - `key_decor (user_id, skin_id)` -> `inventory (user_id, item_id)`
 - `key_decor (user_id, accessory_id)` -> `inventory (user_id, item_id)`
 - `key_presses.user_id` -> `users.id`
+- `rooms.host_id` -> `users.id`
+- `room_players.room_id` -> `rooms.id`
+- `room_players.user_id` -> `users.id`
+- `turns.room_id` -> `rooms.id`
 
 ## Indexes
 
@@ -376,6 +459,12 @@ keys - all three are only ever read `where user_id = %s`, which the PK already
 covers as a prefix. `units_available`'s count over `key_decor` is the one query
 that filters on an item rather than a key, and it's still `where user_id = %s`
 first, so the same prefix serves it.
+
+The Telephone tables need none either. `rooms.code` is unique, which covers
+`get_room`. Every `room_players` and `turns` query starts with
+`where room_id = %s`, so the `(room_id, user_id)` primary key and the
+`(room_id, seat)` and `(room_id, round, seat)` unique constraints already
+cover it.
 
 ---
 
