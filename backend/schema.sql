@@ -1,6 +1,10 @@
 -- full schema for the app. reset_db.py drops everything and runs this file.
 -- if you change a table here, re-run reset_db.py (it wipes all data).
 
+drop table if exists turns cascade;
+drop table if exists room_players cascade;
+drop table if exists rooms cascade;
+
 -- decor and presses drop first: key_decor has composite foreign keys into both
 -- inventory and key_unlocks, so it has to go before the tables it points at.
 drop table if exists key_decor cascade;
@@ -161,3 +165,28 @@ create table key_presses (
 create index sessions_user_id_idx on sessions (user_id);
 create index test_cases_question_id_idx on test_cases (question_id);
 create index completions_user_id_idx on completions (user_id);
+
+-- Telephone round 0 is the waiting room; rounds 1-4 are played, 5 is reveal.
+create table rooms (
+    id      uuid primary key default gen_random_uuid(),
+    code    text not null unique,
+    host_id uuid not null references users (id),
+    round   integer not null default 0
+);
+
+create table room_players (
+    room_id uuid not null references rooms (id) on delete cascade,
+    user_id uuid not null references users (id),
+    seat    integer not null,
+    primary key (room_id, user_id),
+    unique (room_id, seat)
+);
+
+-- Seat is the author, not the chain: the round determines their chain.
+create table turns (
+    room_id uuid not null references rooms (id) on delete cascade,
+    round   integer not null,
+    seat    integer not null,
+    text    text not null,
+    unique (room_id, round, seat)
+);
