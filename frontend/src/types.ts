@@ -135,4 +135,12 @@ export interface TelephoneRoom extends TelephoneRoomSummary {
   has_submitted: boolean
   submitted_seats: number[]
   previous_turn: { seat: number; text: string } | null
+  // only sent once all four rounds are done
+  chains?: TelephoneChainStep[][]
+}
+export interface TelephoneChainStep {
+  round: number
+  seat: number
+  username: string
+  text: string
 }

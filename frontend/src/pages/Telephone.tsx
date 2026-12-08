@@ -2,9 +2,45 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import CodeEditor from '../components/CodeEditor'
 import { createRoom, getRoom, joinRoom, submitTurn } from '../api/telephone'
-import type { TelephoneRoom, TelephoneRoomSummary } from '../types'
+import type { TelephoneChainStep, TelephoneRoom, TelephoneRoomSummary } from '../types'
 
 const STEP_NAMES = ['Write', 'Describe', 'Rebuild', 'Describe']
+const STEP_VERBS = ['wrote', 'described it', 'rebuilt it', 'described it']
+
+// The end of the game: pick whose chain to follow and read it round by round.
+function Reveal({ chains }: { chains: TelephoneChainStep[][] }) {
+  const [chainIndex, setChainIndex] = useState(0)
+  const chain = chains[chainIndex]
+  const ownerName = chain[0].username
+
+  return (
+    <>
+      <h1 className="text-3xl font-black text-slate-900">Follow {ownerName}'s code</h1>
+      <div role="group" aria-label="Whose chain to follow" className="mt-4 flex flex-wrap gap-2">
+        {chains.map((otherChain, index) => (
+          <button key={index} type="button" aria-pressed={index === chainIndex} onClick={() => setChainIndex(index)}
+            className={index === chainIndex
+              ? 'min-h-11 rounded-xl border-2 border-slate-900 bg-lime-100 px-4 font-extrabold text-slate-900'
+              : 'min-h-11 rounded-xl border-2 border-slate-300 bg-white px-4 font-bold text-slate-700 hover:bg-slate-50'}>
+            {otherChain[0].username}
+          </button>
+        ))}
+      </div>
+      <ol aria-label="The chain, round by round" className="mt-6 flex flex-col gap-6">
+        {chain.map((step) => (
+          <li key={step.round}>
+            <h2 className="text-lg font-black text-slate-900">Round {step.round}: {step.username} {STEP_VERBS[step.round - 1]}</h2>
+            {/* odd rounds are code, even rounds are descriptions */}
+            {step.round % 2 === 1 && (
+              <pre className="mt-2 overflow-x-auto rounded-xl border-2 border-slate-200 bg-white p-4 font-mono text-sm text-slate-900">{step.text}</pre>
+            )}
+            {step.round % 2 === 0 && <p className="mt-2 text-xl text-slate-900">“{step.text}”</p>}
+          </li>
+        ))}
+      </ol>
+    </>
+  )
+}
 
 // One round of the game. Telephone renders it with key={room.round}, so React
 // throws this component away each round and the draft starts empty again.
@@ -235,8 +271,7 @@ export default function Telephone() {
   if (room.round > 4) {
     return (
       <main className="page mx-auto max-w-3xl p-6 text-slate-800">
-        <h1 className="text-3xl font-black text-slate-900">Every chain is finished</h1>
-        <p className="mt-2 text-slate-600">All four rounds are in for room {room.code}.</p>
+        {room.chains && <Reveal chains={room.chains} />}
       </main>
     )
   }

@@ -58,7 +58,7 @@ async def get_room(code: str, conn: Conn, user: CurrentUser):
         previous_turn = await queries.telephone.get_turn(
             conn, room["id"], room["round"] - 1, previous_seat
         )
-    return {
+    snapshot = {
         **room,
         "players": await queries.telephone.list_players(conn, room["id"]),
         "seat": player["seat"],
@@ -66,6 +66,24 @@ async def get_room(code: str, conn: Conn, user: CurrentUser):
         "submitted_seats": submitted,
         "previous_turn": previous_turn,
     }
+
+    # Chains stay hidden until the game is over, so nobody can peek mid-game.
+    if room["round"] > 4:
+        turns = await queries.telephone.list_turns(conn, room["id"])
+        turn_by_round_and_seat = {}
+        for turn in turns:
+            turn_by_round_and_seat[(turn["round"], turn["seat"])] = turn
+
+        # Chain i starts with seat i's code, then moves one seat along each round.
+        chains = []
+        for start_seat in range(4):
+            chain = []
+            for round_number in range(1, 5):
+                seat = (start_seat + round_number - 1) % 4
+                chain.append(turn_by_round_and_seat[(round_number, seat)])
+            chains.append(chain)
+        snapshot["chains"] = chains
+    return snapshot
 
 
 @router.post("/{code}/turns")

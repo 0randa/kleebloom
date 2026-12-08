@@ -93,6 +93,25 @@ async def get_turn(
     ).fetchone()
 
 
+async def list_turns(
+    conn: psycopg.AsyncConnection[DictRow], room_id: UUID
+) -> list[dict]:
+    return await (
+        await conn.execute(
+            """
+            select turns.round, turns.seat, users.username, turns.text
+            from turns
+            join room_players
+                on room_players.room_id = turns.room_id and room_players.seat = turns.seat
+            join users on users.id = room_players.user_id
+            where turns.room_id = %s
+            order by turns.round, turns.seat
+            """,
+            (room_id,),
+        )
+    ).fetchall()
+
+
 async def submitted_seats(
     conn: psycopg.AsyncConnection[DictRow], room_id: UUID, round_number: int
 ) -> list[int]:

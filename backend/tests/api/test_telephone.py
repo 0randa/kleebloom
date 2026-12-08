@@ -130,6 +130,33 @@ async def test_reading_the_room_advances_a_round_that_stalled(client, auth, acti
     assert saved_room["round"] == 2
 
 
+async def test_finished_room_reveals_every_chain_in_round_order(client, auth, active_room, conn):
+    for round_number in range(1, 5):
+        for seat in range(4):
+            await conn.execute(
+                "insert into turns (room_id, round, seat, text) values (%s, %s, %s, %s)",
+                (active_room["id"], round_number, seat, f"round {round_number}, seat {seat}"),
+            )
+    await conn.execute("update rooms set round = 5 where id = %s", (active_room["id"],))
+
+    snapshot = (await client.get(f"/rooms/{active_room['code']}", headers=auth)).json()
+    assert snapshot["round"] == 5
+    assert len(snapshot["chains"]) == 4
+    # Each chain moves one seat along per round, matching who read whose turn.
+    assert snapshot["chains"][0] == [
+        {"round": 1, "seat": 0, "username": "tester", "text": "round 1, seat 0"},
+        {"round": 2, "seat": 1, "username": "telephone0", "text": "round 2, seat 1"},
+        {"round": 3, "seat": 2, "username": "telephone1", "text": "round 3, seat 2"},
+        {"round": 4, "seat": 3, "username": "telephone2", "text": "round 4, seat 3"},
+    ]
+    assert snapshot["chains"][3] == [
+        {"round": 1, "seat": 3, "username": "telephone2", "text": "round 1, seat 3"},
+        {"round": 2, "seat": 0, "username": "tester", "text": "round 2, seat 0"},
+        {"round": 3, "seat": 1, "username": "telephone0", "text": "round 3, seat 1"},
+        {"round": 4, "seat": 2, "username": "telephone1", "text": "round 4, seat 2"},
+    ]
+
+
 async def test_room_reads_require_login(client, room):
     response = await client.get(f"/rooms/{room['code']}")
     assert response.status_code == 401
