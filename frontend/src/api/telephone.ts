@@ -12,3 +12,8 @@ export function joinRoom(code: string): Promise<TelephoneRoomSummary> {
 export function getRoom(code: string): Promise<TelephoneRoom> {
   return apiGet<TelephoneRoom>(`/rooms/${encodeURIComponent(code)}`)
 }
+
+// returns the room's round after this hand-in, which is one higher if it was the last of four
+export function submitTurn(code: string, round: number, text: string): Promise<{ round: number }> {
+  return apiPost<{ round: number }>(`/rooms/${encodeURIComponent(code)}/turns`, { round, text })
+}

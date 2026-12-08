@@ -1,7 +1,133 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { createRoom, getRoom, joinRoom } from '../api/telephone'
+import CodeEditor from '../components/CodeEditor'
+import { createRoom, getRoom, joinRoom, submitTurn } from '../api/telephone'
 import type { TelephoneRoom, TelephoneRoomSummary } from '../types'
+
+const STEP_NAMES = ['Write', 'Describe', 'Rebuild', 'Describe']
+
+// One round of the game. Telephone renders it with key={room.round}, so React
+// throws this component away each round and the draft starts empty again.
+function RoundScreen({ room }: { room: TelephoneRoom }) {
+  const [draft, setDraft] = useState('')
+  const [handingIn, setHandingIn] = useState(false)
+  const [handedIn, setHandedIn] = useState(false)
+  const [error, setError] = useState('')
+
+  // rounds 1 and 3 write code, rounds 2 and 4 describe the code before them
+  const isWriteRound = room.round % 2 === 1
+  const previousTurn = room.previous_turn
+  // our turn goes to the next seat along the chain
+  const nextSeat = (room.seat + 1) % 4
+  let nextName = 'The next player'
+  let previousName = 'The last player'
+  for (const player of room.players) {
+    if (player.seat === nextSeat) nextName = player.username
+    if (previousTurn && player.seat === previousTurn.seat) previousName = player.username
+  }
+  // the server is the record, so a refresh after handing in still shows the waiting state
+  const isHandedIn = handedIn || room.has_submitted
+
+  let heading = 'What does this code do?'
+  let handOffNote = 'Yours is the last step in this chain. Everyone sees the whole chain at the reveal.'
+  if (room.round === 1) {
+    heading = 'Write any small Python function'
+    handOffNote = `${nextName} gets your code next and has to explain it.`
+  } else if (room.round === 2) {
+    handOffNote = `${nextName} rebuilds it from your words alone. They won't see this code.`
+  } else if (room.round === 3) {
+    heading = 'Write a function that does this'
+    handOffNote = `${nextName} gets your code next and has to explain it. They won't see this description.`
+  }
+
+  async function handInTurn() {
+    setHandingIn(true)
+    setError('')
+    try {
+      await submitTurn(room.code, room.round, draft)
+      setHandedIn(true)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not hand it in')
+    } finally {
+      setHandingIn(false)
+    }
+  }
+
+  return (
+    <>
+      <ol aria-label="Rounds" className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-500">
+        {STEP_NAMES.map((stepName, index) => (
+          <li key={index} aria-current={index + 1 === room.round ? 'step' : undefined}
+            className={index + 1 === room.round ? 'font-bold text-slate-900' : ''}>
+            {index + 1} {stepName}
+          </li>
+        ))}
+      </ol>
+      <h1 className="mt-4 text-3xl font-black text-slate-900">{heading}</h1>
+      {room.round === 3 && previousTurn && (
+        <>
+          <p className="mt-2 text-slate-600">{previousName} described it like this:</p>
+          <blockquote className="mt-2 border-l-4 border-lime-700 pl-4 text-lg text-slate-900">{previousTurn.text}</blockquote>
+        </>
+      )}
+      {!isWriteRound && previousTurn && (
+        <>
+          <p className="mt-2 text-slate-600">{previousName} wrote it. You can't run it or change it, only read it.</p>
+          <pre aria-label={`${previousName}'s code`}
+            className="mt-4 overflow-x-auto rounded-xl border-2 border-slate-200 bg-white p-4 font-mono text-sm text-slate-900">
+            {previousTurn.text}
+          </pre>
+        </>
+      )}
+      <p className="mt-3 text-slate-600">{handOffNote}</p>
+
+      {isHandedIn && (
+        <p role="status" className="mt-6 font-semibold text-lime-800">Handed in. The next round starts once all four players have handed in.</p>
+      )}
+      {!isHandedIn && (
+        <form className="mt-6 flex flex-col gap-3" onSubmit={(event) => {
+          event.preventDefault()
+          void handInTurn()
+        }}>
+          {/* no unlocked keys, so typing here never pays out keypress coins */}
+          {isWriteRound && (
+            <div className="rounded-xl border-2 border-slate-200 bg-white">
+              <CodeEditor value={draft} onChange={setDraft} unlockedKeys={[]} onKeyLogged={() => {}} />
+            </div>
+          )}
+          {!isWriteRound && (
+            <>
+              <label htmlFor="description" className="text-xl font-bold">Describe it in plain English</label>
+              <p id="description-hint" className="text-slate-600">Say what it gives back and when, without reading the code out loud.</p>
+              <textarea id="description" aria-describedby="description-hint" rows={4} value={draft}
+                onChange={(event) => setDraft(event.target.value)} disabled={handingIn}
+                className="rounded-xl border-2 border-slate-400 px-4 py-2 text-slate-900" />
+            </>
+          )}
+          {error && <p role="alert" className="font-semibold text-red-700">{error}</p>}
+          <button type="submit" disabled={handingIn || draft.trim() === ''}
+            className="min-h-11 self-start rounded-xl border-2 border-slate-900 bg-lime-700 px-5 py-2 font-bold text-white shadow-[3px_3px_0_#0f172a] hover:bg-lime-800 disabled:opacity-50">
+            Hand it in
+          </button>
+        </form>
+      )}
+
+      <section className="mt-8">
+        <h2 className="text-xl font-bold">{room.submitted_seats.length} of 4 handed in</h2>
+        <ul aria-label="Players" className="mt-2 divide-y divide-slate-200">
+          {room.players.map((player) => (
+            <li key={player.user_id} className="flex flex-wrap justify-between gap-2 py-3">
+              <span className="font-bold">{player.username}{player.seat === room.seat ? ' (you)' : ''}</span>
+              {room.submitted_seats.includes(player.seat)
+                ? <span className="font-semibold text-lime-800">Handed in</span>
+                : <span className="text-slate-500">{isWriteRound ? 'Writing' : 'Describing'}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  )
+}
 
 export default function Telephone() {
   const [joinCode, setJoinCode] = useState('')
@@ -97,9 +223,27 @@ export default function Telephone() {
     )
   }
 
+  if (room.round >= 1 && room.round <= 4) {
+    return (
+      <main className="page mx-auto max-w-3xl p-6 text-slate-800">
+        {error && <p role="alert" className="mb-4 font-semibold text-red-700">{error}</p>}
+        <RoundScreen key={room.round} room={room} />
+      </main>
+    )
+  }
+
+  if (room.round > 4) {
+    return (
+      <main className="page mx-auto max-w-3xl p-6 text-slate-800">
+        <h1 className="text-3xl font-black text-slate-900">Every chain is finished</h1>
+        <p className="mt-2 text-slate-600">All four rounds are in for room {room.code}.</p>
+      </main>
+    )
+  }
+
   return (
     <main className="page mx-auto max-w-3xl p-6 text-slate-800">
-      <h1 className="text-3xl font-black text-slate-900">{room.round === 0 ? 'Waiting for players' : 'Game started'}</h1>
+      <h1 className="text-3xl font-black text-slate-900">Waiting for players</h1>
       {error && <p role="alert" className="mt-4 font-semibold text-red-700">{error}</p>}
       <section className="mt-6 rounded-xl border-2 border-slate-900 bg-white p-6 shadow-[3px_3px_0_#0f172a]">
         <h2 className="font-semibold text-slate-600">Room code</h2>
@@ -114,8 +258,7 @@ export default function Telephone() {
           </li>
         ))}
       </ul>
-      {room.round === 0 && <p className="mt-4 text-slate-600">The game starts when all four players have joined.</p>}
-      {room.round > 0 && <p className="mt-4 font-semibold text-lime-800">Round {room.round} of 4</p>}
+      <p className="mt-4 text-slate-600">The game starts when all four players have joined.</p>
     </main>
   )
 }
