@@ -58,3 +58,14 @@ async def list_players(
             (room_id,),
         )
     ).fetchall()
+
+
+async def start_room(conn: psycopg.AsyncConnection[DictRow], room_id: UUID) -> dict:
+    room = await (
+        await conn.execute(
+            "update rooms set round = 1 where id = %s returning *",
+            (room_id,),
+        )
+    ).fetchone()
+    assert room is not None
+    return room
