@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code Telephone lobby</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f8fafc}
+a{color:#475569;text-decoration:none}a:hover{color:#0f172a}
+:focus-visible{outline:3px solid #65a30d;outline-offset:2px}
+.key{width:64px;height:60px;background-size:100% 100%;background-color:transparent;border:0;text-align:center;font:700 22px ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 2px 0 rgba(15,23,42,.55);text-transform:uppercase}
+.k1{background-image:url(../../../frontend/src/assets/keys/grass_key.png)}
+.k2{background-image:url(../../../frontend/src/assets/keys/dirt_key.png)}
+.k3{background-image:url(../../../frontend/src/assets/keys/water_key.png)}
+.k4{background-image:url(../../../frontend/src/assets/keys/wood_key.png)}
+</style>
+</helmet>
+<div style="min-height: 860px; background: #f8fafc; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f172a">
+  <nav style="border-bottom: 1px solid #e2e8f0; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-weight: 600">
+    <div style="display: flex; gap: 24px; align-items: center">
+      <a href="#">Home</a><a href="#">Problems</a><a href="#">Shop</a>
+      <a href="#" aria-current="page" style="color: #0f172a; border-bottom: 2px solid #4d7c0f; padding-bottom: 2px">Telephone</a>
+    </div>
+    <a href="#">Login</a>
+  </nav>
+
+  <main style="max-width: 1160px; margin: 0 auto; padding: 56px 32px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start">
+    <section style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0; font-size: 64px; line-height: 0.95; font-weight: 900; letter-spacing: -0.035em">Code<br>Telephone</h1>
+        <p style="margin: 0; max-width: 420px; font-size: 18px; line-height: 1.5; color: #334155">Pass a Python function down the line. Each player only sees what the last one left them. Find out what survives.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px; max-width: 420px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; color: #334155">Your nickname
+          <input value="mango" style="font: inherit; font-weight: 600; font-size: 16px; padding: 12px 14px; border: 2px solid #0f172a; border-radius: 12px; color: #0f172a; background: #fff">
+        </label>
+        <button type="button" style="min-height: 52px; font: inherit; font-size: 16px; font-weight: 800; color: #fff; background: #4d7c0f; border: 2px solid #0f172a; border-radius: 12px; box-shadow: 3px 3px 0 #0f172a; cursor: pointer">Start a new room</button>
+      </div>
+
+      <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+        <legend style="padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 700; color: #334155">Got a code from a friend?</legend>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+          <input class="key k1" value="K" maxlength="1" aria-label="Room code, letter 1">
+          <input class="key k2" value="Q" maxlength="1" aria-label="Room code, letter 2">
+          <input class="key k3" value="7" maxlength="1" aria-label="Room code, letter 3">
+          <input class="key k4" value="P" maxlength="1" aria-label="Room code, letter 4">
+          <button type="button" style="margin-left: 10px; min-height: 48px; padding: 0 20px; font: inherit; font-weight: 800; color: #0f172a; background: #fff; border: 2px solid #0f172a; border-radius: 12px; cursor: pointer">Join room</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <figure aria-label="Example: one function passed through three players" style="flex: 1 1 460px; min-width: 0; margin: 0; position: relative; display: flex; flex-direction: column; gap: 0">
+      <div style="position: absolute; left: 31px; top: 48px; bottom: 120px; border-left: 3px dashed #94a3b8" aria-hidden="true"></div>
+
+      <div style="display: flex; gap: 16px; align-items: flex-start; position: relative">
+        <img src="../../../frontend/src/assets/shop_items/flower_1.png" alt="" style="width: 64px; height: 64px; flex: none; background: #f8fafc">
+        <div style="flex: 1; min-width: 0; background: #fff; border: 2px solid #0f172a; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; font-weight: 800; color: #475569">mango writes</span>
+          <pre style="margin: 0; font: 14px/1.55 ui-monospace, Menlo, monospace; color: #0f172a; overflow-x: auto">def f(xs):
+    return sorted(set(xs))[-2]</pre>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 16px; align-items: flex-start; position: relative; margin-top: 20px">
+        <img src="../../../frontend/src/assets/shop_items/flower_2.png" alt="" style="width: 64px; height: 64px; flex: none; background: #f8fafc">
+        <div style="flex: 1; min-width: 0; background: #fefce8; border: 2px solid #0f172a; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; transform: rotate(-0.6deg)">
+          <span style="font-size: 13px; font-weight: 800; color: #475569">pixel describes it</span>
+          <p style="margin: 0; font-family: Gaegu, 'Comic Sans MS', cursive; font-size: 24px; line-height: 1.2; color: #0f172a">takes a list of numbers and gives back the second biggest one</p>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 16px; align-items: flex-start; position: relative; margin-top: 20px">
+        <img src="../../../frontend/src/assets/shop_items/flower_3.png" alt="" style="width: 64px; height: 64px; flex: none; background: #f8fafc">
+        <div style="flex: 1; min-width: 0; background: #fff; border: 2px solid #0f172a; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; font-weight: 800; color: #475569">sam rebuilds it</span>
+          <pre style="margin: 0; font: 14px/1.55 ui-monospace, Menlo, monospace; color: #0f172a; overflow-x: auto">def f(nums):
+    nums.remove(max(nums))
+    return max(nums)</pre>
+        </div>
+      </div>
+
+      <p style="margin: 14px 0 0 80px; font-family: Gaegu, 'Comic Sans MS', cursive; font-size: 22px; line-height: 1.2; color: #9a3412">"ignoring repeats" got lost on the way.<br>f([5, 5, 3]) now says 5, not 3.</p>
+    </figure>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

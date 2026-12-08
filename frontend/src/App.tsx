@@ -16,6 +16,7 @@ import Problem from './pages/Problem'
 import Shop from './pages/Shop'
 import Profile from './pages/Profile'
 import Landing from './pages/Landing'
+import Telephone from './pages/Telephone'
 
 // wraps pages that need a login. kicks you to /login if you're not
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/problems/:id" element={<RequireAuth><Problem /></RequireAuth>} />
         <Route path="/shop" element={<RequireAuth><Shop /></RequireAuth>} />
         <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+        <Route path="/telephone" element={<RequireAuth><Telephone /></RequireAuth>} />
       </Routes>
     </>
   )

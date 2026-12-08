@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code Telephone waiting room</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f8fafc}
+a{color:#475569;text-decoration:none}a:hover{color:#0f172a}
+:focus-visible{outline:3px solid #65a30d;outline-offset:2px}
+.key{width:56px;height:52px;background-size:100% 100%;display:grid;place-items:center;font:700 22px ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 2px 0 rgba(15,23,42,.55)}
+.k1{background-image:url(../../../frontend/src/assets/keys/grass_key.png)}
+.k2{background-image:url(../../../frontend/src/assets/keys/dirt_key.png)}
+.k3{background-image:url(../../../frontend/src/assets/keys/water_key.png)}
+.k4{background-image:url(../../../frontend/src/assets/keys/wood_key.png)}
+</style>
+</helmet>
+<div style="min-height: 860px; background: #f8fafc; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f172a">
+  <nav style="border-bottom: 1px solid #e2e8f0; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-weight: 600">
+    <div style="display: flex; gap: 24px; align-items: center">
+      <a href="#">Home</a><a href="#">Problems</a><a href="#">Shop</a>
+      <a href="#" aria-current="page" style="color: #0f172a; border-bottom: 2px solid #4d7c0f; padding-bottom: 2px">Telephone</a>
+    </div>
+    <span style="color: #475569">Playing as <b style="color: #0f172a">mango</b></span>
+  </nav>
+
+  <main style="max-width: 1160px; margin: 0 auto; padding: 48px 32px; display: flex; flex-direction: column; gap: 36px">
+    <header style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0; font-size: 40px; line-height: 1; font-weight: 900; letter-spacing: -0.03em">Waiting for players</h1>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap" aria-label="Room code KQ7P">
+          <span class="key k1" aria-hidden="true">K</span><span class="key k2" aria-hidden="true">Q</span><span class="key k3" aria-hidden="true">7</span><span class="key k4" aria-hidden="true">P</span>
+          <button type="button" style="margin-left: 12px; min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 800; color: #0f172a; background: #fff; border: 2px solid #0f172a; border-radius: 12px; cursor: pointer">Copy invite link</button>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 14px; font-weight: 600; color: #475569; display: flex; align-items: center; gap: 8px">
+        <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#65a30d"></circle></svg>Connected. If you drop out, you'll rejoin where you left off.
+      </p>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+      <section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 22px; font-weight: 900">4 players, room for 8</h2>
+        <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+          <li style="background: #fff; border: 2px solid #0f172a; border-radius: 16px; padding: 14px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 3px 3px 0 #0f172a">
+            <img src="../../../frontend/src/assets/shop_items/flower_1.png" alt="" style="width: 84px; height: 84px">
+            <b style="font-size: 16px">mango</b>
+            <span style="font-size: 12px; font-weight: 700; color: #3f6212">Host (you)</span>
+          </li>
+          <li style="background: #fff; border: 2px solid #0f172a; border-radius: 16px; padding: 14px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+            <img src="../../../frontend/src/assets/shop_items/flower_2.png" alt="" style="width: 84px; height: 84px">
+            <b style="font-size: 16px">pixel</b>
+            <button type="button" style="min-height: 44px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 700; color: #b91c1c; background: none; border: 0; text-decoration: underline; cursor: pointer">Remove pixel</button>
+          </li>
+          <li style="background: #fff; border: 2px solid #0f172a; border-radius: 16px; padding: 14px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+            <img src="../../../frontend/src/assets/shop_items/flower_3.png" alt="" style="width: 84px; height: 84px">
+            <b style="font-size: 16px">sam</b>
+            <button type="button" style="min-height: 44px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 700; color: #b91c1c; background: none; border: 0; text-decoration: underline; cursor: pointer">Remove sam</button>
+          </li>
+          <li style="background: #fff; border: 2px dashed #64748b; border-radius: 16px; padding: 14px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+            <img src="../../../frontend/src/assets/shop_items/flower_5.png" alt="" style="width: 84px; height: 84px; opacity: 0.45">
+            <b style="font-size: 16px; color: #475569">juno</b>
+            <span style="font-size: 12px; font-weight: 700; color: #475569">Reconnecting…</span>
+          </li>
+        </ul>
+        <p style="margin: 0; font-family: Gaegu, 'Comic Sans MS', cursive; font-size: 22px; color: #475569">Seats are set when the game starts. Each chain moves one seat to the right every round.</p>
+      </section>
+
+      <aside style="flex: 1 1 300px; background: #fff; border: 2px solid #0f172a; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 22px; font-weight: 900">Game settings</h2>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; color: #334155">Rounds
+          <select style="font: inherit; font-size: 16px; font-weight: 600; padding: 10px; border: 2px solid #64748b; border-radius: 12px; background: #fff; color: #0f172a"><option>4, one per player</option></select>
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; color: #334155">Time per round
+          <select style="font: inherit; font-size: 16px; font-weight: 600; padding: 10px; border: 2px solid #64748b; border-radius: 12px; background: #fff; color: #0f172a"><option>90 seconds</option></select>
+        </label>
+        <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 15px; font-weight: 600; color: #334155">
+          <input type="checkbox" checked style="width: 20px; height: 20px; margin: 0; accent-color: #4d7c0f; flex: none">Give the first writer a prompt
+        </label>
+        <button type="button" style="min-height: 52px; font: inherit; font-size: 16px; font-weight: 800; color: #fff; background: #4d7c0f; border: 2px solid #0f172a; border-radius: 12px; box-shadow: 3px 3px 0 #0f172a; cursor: pointer">Start the game</button>
+        <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #475569">Only you can change settings. Everyone else sees "Waiting for mango to start".</p>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

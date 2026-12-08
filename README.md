@@ -76,6 +76,35 @@ frontend/src/
   auth/        login state (useAuth hook)
 ```
 
+## Code Telephone
+
+A four-player minigame under the **Telephone** tab. One player writes a small
+Python function, the next describes it in plain English, the next rebuilds it
+from the description alone, and the last describes that. After four rounds the
+reveal shows each chain round by round.
+
+- Everyone plays with a Kleebloom account, and a room takes exactly four
+  players. The fourth join starts round 1.
+- There's no timer: a round ends when all four players have handed in.
+- The room code lives in the URL (`/telephone?room=ABCD`), so a refresh puts
+  you back in your room. A draft you haven't handed in is lost on refresh.
+- The page polls `GET /rooms/{code}` every 2 seconds. There are no websockets.
+- Typing in the Telephone editor earns no keypress coins, and submitted code
+  is never run.
+
+| Route | What it does |
+|---|---|
+| `POST /rooms` | Creates a room and seats you in seat 0 |
+| `POST /rooms/{code}/join` | Takes the next seat. Returns the room unchanged if you're already seated, 409 if it's full |
+| `GET /rooms/{code}` | Your view of the room: roster, round, your seat, who has handed in, and `previous_turn` (the one turn you're allowed to see). Adds `chains` once the game is over. 403 if you're not in the room |
+| `POST /rooms/{code}/turns` | Hands in `{"round": 1, "text": "..."}`. 409 for the wrong round or a second hand-in |
+
+To try it locally you need four users logged in at once. The login token is
+kept in `localStorage`, so every tab in one browser profile shares a login:
+use four browser profiles (or different browsers). The tables and the chain
+rule are in [`backend/keebloom-db.md`](backend/keebloom-db.md#code-telephone),
+and the multiplayer flow is tested in `backend/tests/api/test_telephone.py`.
+
 ## Run with Docker
 
 The Docker Compose stack starts:

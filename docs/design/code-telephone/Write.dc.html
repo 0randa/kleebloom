@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Code Telephone write round</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f8fafc}
+a{color:#475569;text-decoration:none}a:hover{color:#0f172a}
+:focus-visible{outline:3px solid #65a30d;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 860px; background: #f8fafc; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0f172a">
+  <nav style="border-bottom: 1px solid #e2e8f0; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-weight: 600">
+    <div style="display: flex; gap: 24px; align-items: center">
+      <a href="#">Home</a><a href="#">Problems</a><a href="#">Shop</a>
+      <a href="#" aria-current="page" style="color: #0f172a; border-bottom: 2px solid #4d7c0f; padding-bottom: 2px">Telephone</a>
+    </div>
+    <span style="color: #475569">Room <b style="color: #0f172a; font-family: ui-monospace, Menlo, monospace">KQ7P</b></span>
+  </nav>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+    <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px">
+      <ol aria-label="Rounds" style="list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap">
+        <li aria-current="step" style="padding: 8px 14px; font-size: 14px; font-weight: 800; color: #fff; background: #4d7c0f; border: 2px solid #0f172a; border-radius: 10px">1 Write</li>
+        <li style="padding: 8px 6px; font-size: 14px; font-weight: 700; color: #475569">2 Describe</li>
+        <li style="padding: 8px 6px; font-size: 14px; font-weight: 700; color: #475569">3 Rebuild</li>
+        <li style="padding: 8px 6px; font-size: 14px; font-weight: 700; color: #475569">4 Describe</li>
+      </ol>
+      <div role="timer" aria-label="1 minute 12 seconds left" style="display: flex; align-items: center; gap: 12px">
+        <div style="width: 160px; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden"><div style="width: 80%; height: 100%; background: #65a30d"></div></div>
+        <span style="font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums">1:12</span>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
+      <aside style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 20px">
+        <section style="background: #fff; border: 2px solid #0f172a; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <h1 style="margin: 0; font-size: 26px; line-height: 1.1; font-weight: 900; letter-spacing: -0.02em">Write a function that does this</h1>
+          <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #334155">Return the second-largest number in a list, ignoring repeats.</p>
+        </section>
+        <p style="margin: 0; font-family: Gaegu, 'Comic Sans MS', cursive; font-size: 22px; line-height: 1.25; color: #475569">pixel gets your code next and has to explain it. They won't see this prompt.</p>
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 800; color: #334155">2 of 4 handed in</h2>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+            <li style="display: flex; align-items: center; gap: 10px; font-weight: 700"><img src="../../../frontend/src/assets/shop_items/flower_1.png" alt="" style="width: 36px; height: 36px">mango (you)<span style="margin-left: auto; font-size: 13px; color: #475569">Writing</span></li>
+            <li style="display: flex; align-items: center; gap: 10px; font-weight: 700"><img src="../../../frontend/src/assets/shop_items/flower_2.png" alt="" style="width: 36px; height: 36px">pixel<span style="margin-left: auto; font-size: 13px; color: #3f6212">Handed in</span></li>
+            <li style="display: flex; align-items: center; gap: 10px; font-weight: 700"><img src="../../../frontend/src/assets/shop_items/flower_3.png" alt="" style="width: 36px; height: 36px">sam<span style="margin-left: auto; font-size: 13px; color: #3f6212">Handed in</span></li>
+            <li style="display: flex; align-items: center; gap: 10px; font-weight: 700"><img src="../../../frontend/src/assets/shop_items/flower_5.png" alt="" style="width: 36px; height: 36px">juno<span style="margin-left: auto; font-size: 13px; color: #475569">Writing</span></li>
+          </ul>
+        </section>
+      </aside>
+
+      <section style="flex: 999 1 560px; min-width: 0; background: #fff; border: 2px solid #0f172a; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 2px solid #e2e8f0; gap: 12px; flex-wrap: wrap">
+          <span style="font-size: 13px; font-weight: 700; color: #334155">solution.py</span>
+          <span style="font-size: 13px; color: #475569">Draft saved on this device</span>
+        </div>
+        <pre aria-label="Code editor" style="flex: 1; margin: 0; padding: 16px 0; min-height: 360px; font: 15px/1.7 ui-monospace, Menlo, monospace; color: #0f172a; overflow-x: auto; counter-reset: ln"><span aria-hidden="true" style="display: inline-block; width: 44px; padding-right: 14px; text-align: right; color: #64748b">1</span><span style="color: #7c3aed">def</span> <span style="color: #1d4ed8">f</span>(xs):
+<span aria-hidden="true" style="display: inline-block; width: 44px; padding-right: 14px; text-align: right; color: #64748b">2</span>    unique = <span style="color: #1d4ed8">sorted</span>(<span style="color: #1d4ed8">set</span>(xs))
+<span aria-hidden="true" style="display: inline-block; width: 44px; padding-right: 14px; text-align: right; color: #64748b">3</span>    <span style="color: #7c3aed">if</span> <span style="color: #1d4ed8">len</span>(unique) &lt; <span style="color: #b45309">2</span>:
+<span aria-hidden="true" style="display: inline-block; width: 44px; padding-right: 14px; text-align: right; color: #64748b">4</span>        <span style="color: #7c3aed">return</span> <span style="color: #7c3aed">None</span>
+<span aria-hidden="true" style="display: inline-block; width: 44px; padding-right: 14px; text-align: right; color: #64748b">5</span>    <span style="color: #7c3aed">return</span> unique[-<span style="color: #b45309">2</span>]<span style="border-left: 2px solid #0f172a; margin-left: 1px"></span></pre>
+        <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 12px 14px; border-top: 2px solid #e2e8f0; flex-wrap: wrap">
+          <span style="font-size: 13px; color: #475569">When the timer runs out, whatever is here gets handed in.</span>
+          <button type="button" style="min-height: 48px; padding: 0 22px; font: inherit; font-size: 16px; font-weight: 800; color: #fff; background: #4d7c0f; border: 2px solid #0f172a; border-radius: 12px; box-shadow: 3px 3px 0 #0f172a; cursor: pointer">Hand it in</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

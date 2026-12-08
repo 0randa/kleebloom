@@ -13,6 +13,7 @@ export default function NavBar() {
           <Link to="/" className="hover:text-slate-900">Home</Link>
           <Link to="/problems" className="hover:text-slate-900">Problems</Link>
           <Link to="/shop" className="hover:text-slate-900">Shop</Link>
+          <Link to="/telephone" className="hover:text-slate-900">Telephone</Link>
         </div>
         <div className="flex items-center gap-4 font-semibold text-slate-500">
           {me ? (

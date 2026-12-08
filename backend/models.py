@@ -197,3 +197,11 @@ class SetSkinRequest(BaseModel):
 
 class SetAccessoryRequest(BaseModel):
     accessory_slug: str | None = None
+
+
+# ---------- telephone ----------
+
+
+class TelephoneTurnRequest(BaseModel):
+    round: int = Field(ge=1, le=4)
+    text: str = Field(min_length=1)
