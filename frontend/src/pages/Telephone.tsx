@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { createRoom, getRoom, joinRoom } from '../api/telephone'
 import type { TelephoneRoom, TelephoneRoomSummary } from '../types'
 
 export default function Telephone() {
   const [joinCode, setJoinCode] = useState('')
-  const [roomCode, setRoomCode] = useState('')
+  // the room code lives in the URL (/telephone?room=ABCD) so a refresh reopens the same room
+  const [searchParams, setSearchParams] = useSearchParams()
+  const roomCode = searchParams.get('room') ?? ''
   const [room, setRoom] = useState<TelephoneRoom | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -43,7 +46,7 @@ export default function Telephone() {
       } else {
         joined = await joinRoom(joinCode)
       }
-      setRoomCode(joined.code)
+      setSearchParams({ room: joined.code })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not enter the room')
     } finally {

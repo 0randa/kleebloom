@@ -106,6 +106,30 @@ async def active_room(client, room, guests):
     return room
 
 
+async def test_a_seated_player_can_join_again_after_a_refresh(client, guests, active_room, conn):
+    response = await client.post(f"/rooms/{active_room['code']}/join", headers=guests[0])
+    assert response.status_code == 200
+    assert response.json()["round"] == 1
+    players = await queries.telephone.list_players(conn, UUID(active_room["id"]))
+    assert len(players) == 4
+
+
+async def test_reading_the_room_advances_a_round_that_stalled(client, auth, active_room, conn):
+    # Inserted directly, as if two overlapping last hand-ins both skipped the advance.
+    for seat in range(4):
+        await conn.execute(
+            "insert into turns (room_id, round, seat, text) values (%s, 1, %s, %s)",
+            (active_room["id"], seat, f"round 1, seat {seat}"),
+        )
+
+    snapshot = (await client.get(f"/rooms/{active_room['code']}", headers=auth)).json()
+    assert snapshot["round"] == 2
+    assert snapshot["has_submitted"] is False
+    assert snapshot["submitted_seats"] == []
+    saved_room = await queries.telephone.get_room(conn, active_room["code"])
+    assert saved_room["round"] == 2
+
+
 async def test_room_reads_require_login(client, room):
     response = await client.get(f"/rooms/{room['code']}")
     assert response.status_code == 401

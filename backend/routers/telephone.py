@@ -23,11 +23,14 @@ async def join_room(code: str, conn: Conn, user: CurrentUser):
     if room is None:
         raise HTTPException(status_code=404, detail="Room not found")
 
+    # already seated (e.g. after a refresh), so there's nothing to add
+    if await queries.telephone.get_player(conn, room["id"], user.id) is not None:
+        return room
+
     players = await queries.telephone.list_players(conn, room["id"])
     if len(players) >= 4:
         raise HTTPException(status_code=409, detail="Room is full")
 
-    # shortcut: players join once; add rejoin handling if the demo needs it.
     await queries.telephone.add_player(conn, room["id"], user.id)
     if len(players) == 3:
         room = await queries.telephone.start_room(conn, room["id"])
@@ -44,6 +47,10 @@ async def get_room(code: str, conn: Conn, user: CurrentUser):
         raise HTTPException(status_code=403, detail="You are not in this room")
 
     submitted = await queries.telephone.submitted_seats(conn, room["id"], room["round"])
+    # Two overlapping last hand-ins can each miss the other's turn, so polling finishes the advance.
+    if len(submitted) == 4 and 1 <= room["round"] <= 4:
+        room["round"] = await queries.telephone.advance_round(conn, room["id"], room["round"])
+        submitted = await queries.telephone.submitted_seats(conn, room["id"], room["round"])
     previous_turn = None
     if 2 <= room["round"] <= 4:
         # On the same chain, the previous round's author is one seat to the left.
@@ -78,7 +85,6 @@ async def submit_turn(code: str, body: TelephoneTurnRequest, conn: Conn, user: C
     if not saved:
         raise HTTPException(status_code=409, detail="You already handed in this round")
 
-    # shortcut: demo hand-ins are sequential; simultaneous hand-ins need coordination.
     submitted = await queries.telephone.submitted_seats(conn, room["id"], body.round)
     round_number = room["round"]
     if len(submitted) == 4:

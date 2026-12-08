@@ -129,5 +129,11 @@ async def advance_round(
             (room_id, round_number),
         )
     ).fetchone()
-    assert row is not None
-    return row["round"]
+    if row is not None:
+        return row["round"]
+
+    # someone else already advanced this round, so report where the room is now
+    current = await (
+        await conn.execute("select round from rooms where id = %s", (room_id,))
+    ).fetchone()
+    return current["round"]
