@@ -377,7 +377,7 @@ The four-player minigame under the Telephone tab (rules in the root
 | `user_id` | `uuid` | PK (2/2), -> `users(id)` | One seat per user per room |
 | `seat` | `integer` | not null, unique with `room_id` | `0`-`3` in join order |
 
-`add_player` gives the next seat as "how many players are already here". The
+The join route assigns the next seat as "how many players are already here". The
 fourth join also sets `rooms.round` to `1`, which starts the game. A user who
 is already seated (say, after a refresh) gets the room back from the join
 route unchanged, before the "room is full" check.
@@ -405,24 +405,19 @@ and so on. The same rule tells `GET /rooms/{code}` which single turn to show as
 5. Like `placed` in the shop, it's counted rather than stored, so the two
 can't disagree.
 
-### Advancing a round
+### Concurrent joins and submissions
 
-After saving a turn, `submit_turn` counts the round's turns and calls
-`advance_round` when there are four. Its
-`update ... set round = round + 1 where id = %s and round = %s` only matches
-the round it was asked about, so a second advance does nothing and just
-reports the room's current round.
+Both routes use `SELECT ... FOR UPDATE` on the room before checking seats or
+the current round. PostgreSQL holds that row lock until the request commits
+or rolls back. A second writer for the same room waits, then sees the first
+writer's changes. Different rooms can progress independently.
 
-Each request runs in its own transaction, so two final hand-ins that overlap
-can each count only three committed turns, and then neither advances. To catch
-that, `GET /rooms/{code}` also advances when it sees four turns, so a stall
-clears on the next 2-second poll. There are no locks.
+The fourth successful submission advances the round in the same transaction
+as the turn insert. A retry for the old round gets 409. Polling with
+`GET /rooms/{code}` only reads state.
 
 ### Known shortcuts
 
-- Two joins at the same moment can pick the same seat. `unique (room_id, seat)`
-  rejects the second, which surfaces as a server error, rather than seating two
-  people in one place.
 - Players can't leave or be removed, and nothing ever deletes a room.
 - `host_id` and `room_players.user_id` don't cascade, so deleting a user who
   has played would fail. Nothing deletes users today.

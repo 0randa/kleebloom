@@ -88,13 +88,13 @@ async def test_get_room_finds_only_the_requested_code(conn, room):
     assert await queries.telephone.get_room(conn, "' OR 1=1 --") is None
 
 
-async def test_players_take_successive_seats_in_join_order(conn, host):
+async def test_add_player_persists_assigned_seats(conn, host):
     created = await queries.telephone.create_room(conn, host.id, "ABCD")
     expected = [{"user_id": host.id, "username": host.username, "seat": 0}]
 
     for seat, name in enumerate(["zebra", "mango", "apple"], start=1):
         user = await queries.users.create_user(conn, name, "fakehash")
-        player = await queries.telephone.add_player(conn, created["id"], user.id)
+        player = await queries.telephone.add_player(conn, created["id"], user.id, seat)
         assert player == {"room_id": created["id"], "user_id": user.id, "seat": seat}
         expected.append({"user_id": user.id, "username": name, "seat": seat})
 

@@ -9,6 +9,20 @@ import queries.telephone
 router = APIRouter(prefix="/rooms", tags=["telephone"])
 
 
+async def get_room_or_404(conn: Conn, code: str, *, for_update: bool = False):
+    room = await queries.telephone.get_room(conn, code.strip().upper(), for_update=for_update)
+    if room is None:
+        raise HTTPException(status_code=404, detail="Room not found")
+    return room
+
+
+async def get_player_or_403(conn: Conn, room: dict, user: CurrentUser):
+    player = await queries.telephone.get_player(conn, room["id"], user.id)
+    if player is None:
+        raise HTTPException(status_code=403, detail="You are not in this room")
+    return player
+
+
 @router.post("", status_code=201)
 async def create_room(conn: Conn, user: CurrentUser):
     code = secrets.token_hex(2).upper()
@@ -19,9 +33,7 @@ async def create_room(conn: Conn, user: CurrentUser):
 
 @router.post("/{code}/join")
 async def join_room(code: str, conn: Conn, user: CurrentUser):
-    room = await queries.telephone.get_room(conn, code.strip().upper())
-    if room is None:
-        raise HTTPException(status_code=404, detail="Room not found")
+    room = await get_room_or_404(conn, code, for_update=True)
 
     # already seated (e.g. after a refresh), so there's nothing to add
     if await queries.telephone.get_player(conn, room["id"], user.id) is not None:
@@ -31,7 +43,7 @@ async def join_room(code: str, conn: Conn, user: CurrentUser):
     if len(players) >= 4:
         raise HTTPException(status_code=409, detail="Room is full")
 
-    await queries.telephone.add_player(conn, room["id"], user.id)
+    await queries.telephone.add_player(conn, room["id"], user.id, seat=len(players))
     if len(players) == 3:
         room = await queries.telephone.start_room(conn, room["id"])
     return room
@@ -39,18 +51,10 @@ async def join_room(code: str, conn: Conn, user: CurrentUser):
 
 @router.get("/{code}")
 async def get_room(code: str, conn: Conn, user: CurrentUser):
-    room = await queries.telephone.get_room(conn, code.strip().upper())
-    if room is None:
-        raise HTTPException(status_code=404, detail="Room not found")
-    player = await queries.telephone.get_player(conn, room["id"], user.id)
-    if player is None:
-        raise HTTPException(status_code=403, detail="You are not in this room")
+    room = await get_room_or_404(conn, code)
+    player = await get_player_or_403(conn, room, user)
 
     submitted = await queries.telephone.submitted_seats(conn, room["id"], room["round"])
-    # Two overlapping last hand-ins can each miss the other's turn, so polling finishes the advance.
-    if len(submitted) == 4 and 1 <= room["round"] <= 4:
-        room["round"] = await queries.telephone.advance_round(conn, room["id"], room["round"])
-        submitted = await queries.telephone.submitted_seats(conn, room["id"], room["round"])
     previous_turn = None
     if 2 <= room["round"] <= 4:
         # On the same chain, the previous round's author is one seat to the left.
@@ -88,12 +92,8 @@ async def get_room(code: str, conn: Conn, user: CurrentUser):
 
 @router.post("/{code}/turns")
 async def submit_turn(code: str, body: TelephoneTurnRequest, conn: Conn, user: CurrentUser):
-    room = await queries.telephone.get_room(conn, code.strip().upper())
-    if room is None:
-        raise HTTPException(status_code=404, detail="Room not found")
-    player = await queries.telephone.get_player(conn, room["id"], user.id)
-    if player is None:
-        raise HTTPException(status_code=403, detail="You are not in this room")
+    room = await get_room_or_404(conn, code, for_update=True)
+    player = await get_player_or_403(conn, room, user)
     if body.round != room["round"]:
         raise HTTPException(status_code=409, detail="This round is not active")
 
@@ -106,5 +106,5 @@ async def submit_turn(code: str, body: TelephoneTurnRequest, conn: Conn, user: C
     submitted = await queries.telephone.submitted_seats(conn, room["id"], body.round)
     round_number = room["round"]
     if len(submitted) == 4:
-        round_number = await queries.telephone.advance_round(conn, room["id"], body.round)
+        round_number = await queries.telephone.advance_round(conn, room["id"])
     return {"round": round_number}

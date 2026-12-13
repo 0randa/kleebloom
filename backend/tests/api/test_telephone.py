@@ -1,8 +1,12 @@
 """Telephone room endpoints, using the existing account authentication."""
 
-from uuid import UUID
+import asyncio
+from uuid import UUID, uuid4
 
 import pytest
+from httpx import ASGITransport, AsyncClient
+
+from main import app
 
 import queries.telephone
 
@@ -114,20 +118,73 @@ async def test_a_seated_player_can_join_again_after_a_refresh(client, guests, ac
     assert len(players) == 4
 
 
-async def test_reading_the_room_advances_a_round_that_stalled(client, auth, active_room, conn):
-    # Inserted directly, as if two overlapping last hand-ins both skipped the advance.
+async def test_polling_never_advances_the_round(client, auth, active_room, conn):
+    # Even a legacy room with four saved turns must be read without writes.
     for seat in range(4):
-        await conn.execute(
-            "insert into turns (room_id, round, seat, text) values (%s, 1, %s, %s)",
-            (active_room["id"], seat, f"round 1, seat {seat}"),
-        )
+        await queries.telephone.save_turn(conn, active_room["id"], 1, seat, "hello")
 
     snapshot = (await client.get(f"/rooms/{active_room['code']}", headers=auth)).json()
-    assert snapshot["round"] == 2
-    assert snapshot["has_submitted"] is False
-    assert snapshot["submitted_seats"] == []
+    assert snapshot["round"] == 1
+    assert snapshot["submitted_seats"] == [0, 1, 2, 3]
     saved_room = await queries.telephone.get_room(conn, active_room["code"])
-    assert saved_room["round"] == 2
+    assert saved_room["round"] == 1
+
+
+@pytest.fixture
+async def concurrent_game(test_database, monkeypatch, conn):
+    # Use the real connection dependency so each request commits independently.
+    monkeypatch.setenv("DATABASE_URL", test_database)
+    prefix = uuid4().hex[:10]
+    names = [f"player{prefix}{i}" for i in range(5)]
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
+        try:
+            players = []
+            for name in names:
+                signup = await http.post(
+                    "/auth/signup", json={"username": name, "password": "password123"}
+                )
+                assert signup.status_code == 201
+                players.append({"Authorization": f"Bearer {signup.json()['token']}"})
+            room = (await http.post("/rooms", headers=players[0])).json()
+            yield http, room, players
+        finally:
+            await conn.rollback()
+            await conn.execute(
+                "delete from rooms where host_id = (select id from users where username = %s)",
+                (names[0],),
+            )
+            await conn.execute("delete from users where username = any(%s)", (names,))
+            await conn.commit()
+
+
+async def test_concurrent_joins_and_hand_ins(concurrent_game, conn):
+    http, room, players = concurrent_game
+    path = f"/rooms/{room['code']}"
+    joins = await asyncio.gather(*(
+        http.post(f"{path}/join", headers=headers) for headers in players[1:]
+    ))
+    assert sorted(r.status_code for r in joins) == [200, 200, 200, 409]
+    roster = await queries.telephone.list_players(conn, UUID(room["id"]))
+    assert [player["seat"] for player in roster] == [0, 1, 2, 3]
+
+    members = [players[0]] + [
+        headers for headers, result in zip(players[1:], joins) if result.status_code == 200
+    ]
+    for number in range(1, 5):
+        # Race all players and a duplicate from the host. No polling between rounds.
+        results = await asyncio.gather(*(
+            http.post(f"{path}/turns", headers=headers, json={"round": number, "text": "ok"})
+            for headers in [*members, members[0]]
+        ))
+        assert sorted(r.status_code for r in results) == [200, 200, 200, 200, 409]
+        assert 409 in (results[0].status_code, results[-1].status_code)
+        rounds = sorted(r.json()["round"] for r in results if r.status_code == 200)
+        assert rounds == [number, number, number, number + 1]
+        saved = await queries.telephone.get_room(conn, room["code"])
+        assert saved["round"] == number + 1
+
+    reveal = (await http.get(path, headers=members[0])).json()
+    assert [len(chain) for chain in reveal["chains"]] == [4, 4, 4, 4]
 
 
 async def test_finished_room_reveals_every_chain_in_round_order(client, auth, active_room, conn):
