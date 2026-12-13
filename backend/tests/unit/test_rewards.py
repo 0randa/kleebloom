@@ -1,6 +1,6 @@
 """No database needed. Make rewards.py pass these."""
 
-import rewards
+from rules import rewards
 
 
 def test_harder_pays_more():

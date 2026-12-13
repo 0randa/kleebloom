@@ -1,6 +1,6 @@
 """No database needed. Make keyboard.py pass these."""
 
-import keyboard
+from rules import keyboard
 
 
 def test_new_user_gets_starting_keys():

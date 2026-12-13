@@ -14,22 +14,23 @@ async def create_room(
         )
     ).fetchone()
     assert room is not None
-    await add_player(conn, room["id"], host_id)
+    await add_player(conn, room["id"], host_id, seat=0)
     return room
 
 
-async def get_room(conn: psycopg.AsyncConnection[DictRow], code: str) -> dict | None:
-    return await (
-        await conn.execute("select * from rooms where code = %s", (code,))
-    ).fetchone()
+async def get_room(
+    conn: psycopg.AsyncConnection[DictRow], code: str, *, for_update: bool = False
+) -> dict | None:
+    sql = "select * from rooms where code = %s"
+    if for_update:
+        # Serialize joins and submissions for this room until the request commits.
+        sql += " for update"
+    return await (await conn.execute(sql, (code,))).fetchone()
 
 
 async def add_player(
-    conn: psycopg.AsyncConnection[DictRow], room_id: UUID, user_id: UUID
+    conn: psycopg.AsyncConnection[DictRow], room_id: UUID, user_id: UUID, seat: int
 ) -> dict:
-    # shortcut: joins are sequential in the demo; concurrent joins need serialization.
-    players = await list_players(conn, room_id)
-    seat = len(players)
     player = await (
         await conn.execute(
             """
@@ -139,20 +140,12 @@ async def save_turn(
     return row is not None
 
 
-async def advance_round(
-    conn: psycopg.AsyncConnection[DictRow], room_id: UUID, round_number: int
-) -> int:
+async def advance_round(conn: psycopg.AsyncConnection[DictRow], room_id: UUID) -> int:
     row = await (
         await conn.execute(
-            "update rooms set round = round + 1 where id = %s and round = %s returning round",
-            (room_id, round_number),
+            "update rooms set round = round + 1 where id = %s returning round",
+            (room_id,),
         )
     ).fetchone()
-    if row is not None:
-        return row["round"]
-
-    # someone else already advanced this round, so report where the room is now
-    current = await (
-        await conn.execute("select round from rooms where id = %s", (room_id,))
-    ).fetchone()
-    return current["round"]
+    assert row is not None
+    return row["round"]

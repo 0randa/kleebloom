@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, status
 
 from deps import Conn, CurrentUser
 from models import BuyResponse, ShopItem
-from keyboard import KEY_UNLOCK_ORDER, MAX_BUYABLE_KEYS, unlock_allowance
+from rules.keyboard import KEY_UNLOCK_ORDER, MAX_BUYABLE_KEYS, unlock_allowance
 from queries.shop import add_to_inventory, get_item, list_inventory, list_items
 from queries.users import buy_key_unlock, count_solved, spend_coins
 

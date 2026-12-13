@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, status
 
 import judge
-import rewards
+from rules import rewards
 from deps import Conn, CurrentUser
 from models import RunResponse, SubmitRequest, SubmitResponse, TestCase, TestResult
 from queries.progress import mark_solved

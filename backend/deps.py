@@ -1,8 +1,4 @@
-"""Shared dependencies. This one is done for you.
-
-`Conn` and `CurrentUser` are the two things routes annotate their arguments
-with. FastAPI sees the annotation and fills the argument in.
-"""
+"""FastAPI dependencies for the request connection and authenticated user."""
 
 from typing import Annotated
 

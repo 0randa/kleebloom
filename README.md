@@ -1,6 +1,6 @@
-# trainee-hunter-x-hunter-26t2
+# Kleebloom
 
-A leetcode tracker where your keyboard grows as you solve problems.
+Practise Python, grow a virtual keyboard garden and play Code Telephone with friends.
 
 ## Local development (day to day)
 
@@ -54,26 +54,28 @@ uv run pytest tests/api/test_auth.py -x   # one file, stop at first failure
 
 The frontend has no tests - check your work in the browser.
 
-## New here?
-
-read [docs/](docs/README.md) - six short explainers covering how the app
-fits together, the database, the backend, auth, react, and the judge.
-
 ## Where things live
 
-```
+Start with the [architecture walkthrough](docs/ARCHITECTURE.md) for request
+flows and the [database guide](docs/DATABASE.md) for table relationships.
+
+```text
 backend/
-  routers/     http routes - one file per feature
-  queries/     all the SQL
-  judge.py     runs submitted code (READ THE WARNING IN IT)
-  keyboard.py  how many keys you've unlocked
-  data/        the question bank as csvs
-  tests/       the spec
+  main.py      FastAPI entry point
+  routers/     HTTP endpoints and feature workflows
+  rules/       keyboard unlocks, decoration and rewards
+  queries/     PostgreSQL queries by feature
+  judge.py     practice code execution and its safety limits
+  data/        question bank
+  tests/       unit, database and API tests
 frontend/src/
-  api/         one function per backend route
-  pages/       one file per screen
-  components/  navbar, keyboard, editor, test results
-  auth/        login state (useAuth hook)
+  api/         HTTP client and feature requests
+  auth/        signed-in account state
+  pages/       screens by route
+  components/  shared UI
+  lib/         keyboard and shop helpers
+  assets/      images
+docs/          architecture and database guides
 ```
 
 ## Code Telephone
@@ -102,7 +104,7 @@ reveal shows each chain round by round.
 To try it locally you need four users logged in at once. The login token is
 kept in `localStorage`, so every tab in one browser profile shares a login:
 use four browser profiles (or different browsers). The tables and the chain
-rule are in [`backend/keebloom-db.md`](backend/keebloom-db.md#code-telephone),
+rule are in [`docs/DATABASE.md`](docs/DATABASE.md#code-telephone),
 and the multiplayer flow is tested in `backend/tests/api/test_telephone.py`.
 
 ## Run with Docker

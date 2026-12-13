@@ -1,9 +1,4 @@
-"""Needs postgres running. Covers backend/queries/*.py directly.
-
-These sit between tests/unit (no database) and tests/api (needs the whole app):
-they need the database but not the routers, so they pass today while the
-routers are still stubs. If one of these fails, the bug is in the SQL, not in
-a route.
+"""Exercise SQL queries directly against PostgreSQL without the HTTP routes.
 
     docker compose up -d database
     uv run pytest tests/db
@@ -14,7 +9,7 @@ from uuid import UUID
 import psycopg
 import pytest
 
-import keyboard
+from rules import keyboard
 import queries.decor
 import queries.keypresses
 import queries.keys

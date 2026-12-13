@@ -3,7 +3,7 @@ from uuid import UUID
 import psycopg
 from psycopg.rows import DictRow
 
-import keyboard
+from rules import keyboard
 from models import User
 from queries.keys import grant_keys
 

@@ -1,4 +1,4 @@
-"""Test setup. This is done for you.
+"""Shared test fixtures.
 
 Tests that need a database run against `trainee_hunter_test`, NOT your real
 one, so running them can't eat your data. The database is created and the

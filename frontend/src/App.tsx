@@ -1,9 +1,3 @@
-// routing. this is done for you - add a <Route> here when you add a page.
-
-//? commented out authorisation for the moment - will do later. for the moment, this is just for frontend :3
-//* everything thats commented out with //? is meant to be uncommented.
-//! everything thats commented at the end with //! is meant to be commented after
-
 import { Navigate, Route, Routes } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import NavBar from './components/NavBar'

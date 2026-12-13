@@ -1,9 +1,4 @@
-"""App entry point. This one is done for you - add new routers here.
-
-    uv run fastapi dev main.py
-
-Then open http://localhost:8000/docs to poke at the routes.
-"""
+"""Kleebloom API entry point. Run locally with uv run fastapi dev main.py."""
 
 import psycopg
 from fastapi import FastAPI, HTTPException
@@ -12,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from db import database_url
 from routers import auth, questions, shop, submissions, users, keylogger, decor, telephone
 
-app = FastAPI(title="Trainee Hunter API")
+app = FastAPI(title="Kleebloom API")
 
 # the vite dev server runs on a different port, so the browser blocks requests
 # to us unless we say it's allowed

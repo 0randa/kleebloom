@@ -39,7 +39,7 @@ export default function Landing() {
                 <div className="bg-white p-6 rounded-2xl border-2 border-slate-200 flex flex-col gap-3">
                     <h3 className="text-xl font-black text-slate-900">Solve Problems</h3>
                     <p className="text-slate-600 text-sm font-medium">
-                        Get the most out of Keebloom by providing structure to guide your progress towards the next step in your programming career.
+                        Get the most out of Kleebloom by providing structure to guide your progress towards the next step in your programming career.
                     </p>
                 </div>
 
