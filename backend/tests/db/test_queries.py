@@ -9,7 +9,7 @@ from uuid import UUID
 import psycopg
 import pytest
 
-import keyboard
+from rules import keyboard
 import queries.decor
 import queries.keypresses
 import queries.keys

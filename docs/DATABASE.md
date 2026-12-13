@@ -1,13 +1,13 @@
-# Keebloom Database Schema
+# Kleebloom database schema
 
 Postgres schema for this project's own database (the `database` service in
 [`compose.yaml`](../compose.yaml)) - no external auth or storage service.
 Authentication is handled directly by the FastAPI backend: passwords are
-bcrypt-hashed and checked in [`security.py`](./security.py), and login
+bcrypt-hashed and checked in [`security.py`](../backend/security.py), and login
 sessions are plain rows in the `sessions` table, not JWTs from a third-party
 provider.
 
-Schema is applied by running [`schema.sql`](./schema.sql) directly - that's
+Schema is applied by running [`schema.sql`](../backend/schema.sql) directly - that's
 the source of truth; this doc is a readable summary of it. To change a table,
 edit `schema.sql` and re-run `uv run python reset_db.py`, which drops and
 rebuilds every table (see the root [README](../README.md) for the full
@@ -48,7 +48,7 @@ makes it placeable again, with no refund step anywhere: how many are placed is
 *counted* off `key_decor` rather than stored, so the two numbers can't drift.
 Fish and jellyfish only go on water keys; flowers and vegetables only on the
 rest. That last rule is the one thing here the database can't enforce itself -
-see [`decor.py`](./decor.py).
+see [`decor.py`](../backend/rules/decor.py).
 
 ### The three numbers that make an item work
 
@@ -72,16 +72,16 @@ a column.
 |---|---|---|---|
 | `id` | `uuid` | PK, default `gen_random_uuid()` | |
 | `username` | `text` | not null, unique | |
-| `password_hash` | `text` | not null | bcrypt hash, set/checked in [`security.py`](./security.py) |
+| `password_hash` | `text` | not null | bcrypt hash, set/checked in [`security.py`](../backend/security.py) |
 | `coins` | `integer` | not null, default `0`, check `>= 0` | In-game currency balance, mutated in place (no ledger) |
 | `keys_bought` | `integer` | not null, default `0`, check `>= 0` | Keys unlocked **with coins**. Not the total - see below |
 | `created_at` | `timestamptz` | not null, default `now()` | |
 
-`POST /auth/signup` ([`routers/auth.py`](./routers/auth.py)) is the only
+`POST /auth/signup` ([`routers/auth.py`](../backend/routers/auth.py)) is the only
 thing that creates a row here.
 
 `keys_bought` deliberately stores only what was *purchased*, not how many keys
-are unlocked in total. [`keyboard.py`](./keyboard.py) adds `STARTING_KEYS` and
+are unlocked in total. [`keyboard.py`](../backend/rules/keyboard.py) adds `STARTING_KEYS` and
 the solve count on top and caps at `len(KEY_UNLOCK_ORDER)`, so those numbers
 live in one place instead of being half-duplicated as a SQL `default 4`. The
 database stores the progress, Python owns the rules.
@@ -91,7 +91,7 @@ earned the right to unlock. Which ones they actually picked is
 [`key_unlocks`](#key_unlocks), and the difference between the two is how many
 credits they have left to spend.
 
-`buy_key_unlock()` in [`queries/users.py`](./queries/users.py) is the only
+`buy_key_unlock()` in [`queries/users.py`](../backend/queries/users.py) is the only
 thing that increments it, and it puts both guards in the `WHERE` clause the way
 `spend_coins` does - the balance can't go negative and the count can't run past
 the end of the keyboard, even under concurrent requests.
@@ -103,7 +103,7 @@ entire session mechanism - no JWTs, no external auth provider.
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
-| `token` | `text` | PK | Random, unguessable - see `new_session_token()` in [`security.py`](./security.py) |
+| `token` | `text` | PK | Random, unguessable - see `new_session_token()` in [`security.py`](../backend/security.py) |
 | `user_id` | `uuid` | not null, -> `users(id)` on delete cascade | |
 | `created_at` | `timestamptz` | not null, default `now()` | |
 
@@ -145,7 +145,7 @@ grades synchronously and only this pass/fail outcome is persisted.
 | `question_id` | `uuid` | PK (2/2), -> `questions(id)` on delete cascade | |
 | `solved_at` | `timestamptz` | not null, default `now()` | |
 
-`mark_solved()` in [`queries/progress.py`](./queries/progress.py) inserts
+`mark_solved()` in [`queries/progress.py`](../backend/queries/progress.py) inserts
 with `on conflict do nothing`, so one query both records the solve and tells
 the route whether it was the first time (drives whether coins get paid out).
 
@@ -318,12 +318,12 @@ something does, switch to `on delete set null (skin_id)`, which needs Postgres
 constraint only sees the row it's on, and the accessory's habitat and the
 skin's habitat are two different `shop_items` rows. A trigger could reach
 across, but nothing else in this codebase uses triggers, so the rule lives in
-[`decor.py`](./decor.py) as a pure function instead - unit-testable with no
+[`decor.py`](../backend/rules/decor.py) as a pure function instead - unit-testable with no
 database, exactly like `keyboard.py`.
 
 The related hole: change a water key to soil and its fish is suddenly on dry
 land, and no constraint catches it. `set_skin()` in
-[`queries/decor.py`](./queries/decor.py) takes a `keep_accessory` bool that the
+[`queries/decor.py`](../backend/queries/decor.py) takes a `keep_accessory` bool that the
 route computes (it has already read the skin to check ownership, so it knows
 both habitats) and clears the accessory in the same statement that moves the
 key.
@@ -342,7 +342,7 @@ count badge `Key.tsx` draws and the `pressCounts` prop `Keyboard.tsx` takes.
 This replaces the module-level `dict` `routers/keylogger.py` started with,
 which counted **every user** into one shared counter and lost it on restart.
 
-`record_press()` in [`queries/keypresses.py`](./queries/keypresses.py) does
+`record_press()` in [`queries/keypresses.py`](../backend/queries/keypresses.py) does
 insert-or-increment in one statement and `returning presses` hands back the new
 total in the same round trip - so a payout rule like "a coin every 10 presses"
 is just `presses % 10 == 0`, with no extra column and no read-then-write race.
@@ -357,8 +357,8 @@ the length check is only a sanity guard.
 
 The four-player minigame under the Telephone tab (rules in the root
 [README](../README.md#code-telephone)). Routes are in
-[`routers/telephone.py`](./routers/telephone.py), SQL in
-[`queries/telephone.py`](./queries/telephone.py).
+[`routers/telephone.py`](../backend/routers/telephone.py), SQL in
+[`queries/telephone.py`](../backend/queries/telephone.py).
 
 ## `rooms`
 
@@ -523,6 +523,6 @@ Not farm-related, nothing reads or writes these:
 
 ---
 
-The full, authoritative SQL lives in [`schema.sql`](./schema.sql) - that's
-what [`reset_db.py`](./reset_db.py) runs (along with `seed.sql` and
+The full, authoritative SQL lives in [`schema.sql`](../backend/schema.sql) - that's
+what [`reset_db.py`](../backend/reset_db.py) runs (along with `seed.sql` and
 `load_questions.py`) to rebuild the database from scratch.

@@ -3,7 +3,7 @@ import psycopg
 
 from deps import Conn, CurrentUser
 from models import Me, UpdateMeRequest
-from keyboard import unlock_allowance
+from rules.keyboard import unlock_allowance
 from queries.keys import list_unlocked
 from queries.users import count_solved, set_username
 

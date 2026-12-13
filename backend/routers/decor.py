@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from deps import Conn, CurrentUser
-from keyboard import is_real_key, unlock_allowance
+from rules.keyboard import is_real_key, unlock_allowance
 from models import KeyDecor, SetAccessoryRequest, SetSkinRequest, UnlockResponse
 from queries.decor import clear_key, list_key_decor, set_accessory, set_skin
 from queries.keys import is_unlocked, list_unlocked, unlock_key

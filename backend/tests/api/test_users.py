@@ -1,6 +1,6 @@
 """Needs postgres running. Make routers/users.py pass these."""
 
-import keyboard
+from rules import keyboard
 
 
 async def test_me_returns_the_basics(client, auth):

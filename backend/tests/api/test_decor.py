@@ -10,7 +10,7 @@ Two rules this file exists to pin down:
 
 import pytest
 
-import keyboard
+from rules import keyboard
 
 LOCKED_KEY = "z"  # not in STARTING_KEY_CHARS
 
