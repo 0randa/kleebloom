@@ -1,6 +1,3 @@
-// the one place fetch happens. this is done for you - the files next to it
-// (auth.ts, questions.ts, etc) are the stubs.
-
 const BASE = '/api'
 const TOKEN_KEY = 'token'
 

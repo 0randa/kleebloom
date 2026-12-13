@@ -1,4 +1,4 @@
-"""Database connection. This one is done for you."""
+"""PostgreSQL connection settings and per-request transaction management."""
 
 import os
 from collections.abc import AsyncIterator

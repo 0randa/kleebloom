@@ -4,8 +4,6 @@ import { useAuth } from '../auth/AuthContext'
 export default function NavBar() {
   const { me } = useAuth()
 
-  // TODO: show coins + username when logged in, a logout button that calls
-  // logout() and navigates home, and login/signup links when logged out
   return (
     <nav className="navbar sticky bg-slate-50 border-b border-slate-200/80 px-6 py-3">
       <div className="mx-auto flex items-center justify-between">

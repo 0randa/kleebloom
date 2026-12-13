@@ -1,6 +1,3 @@
-// keeps track of who's logged in. the provider shell is done for you,
-// the three functions inside are the stubs.
-
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { setToken, getToken } from '../api/client'

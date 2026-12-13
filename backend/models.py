@@ -1,10 +1,4 @@
-"""Request and response shapes.
-
-These are done for you. FastAPI uses them to validate what comes in and to
-build the /docs page. If a route returns something that doesn't match its
-response_model you get a 500, so these are the contract the frontend can
-rely on.
-"""
+"""Request and response models for FastAPI validation and OpenAPI documentation."""
 
 from typing import Any
 from uuid import UUID
