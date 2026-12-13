@@ -25,7 +25,7 @@ npm install
 npm run dev
 ```
 
-First time (and any time you change `schema.sql`):
+First time (and any time you change `backend/sql/schema.sql`):
 
 ```sh
 cd backend
@@ -66,6 +66,7 @@ backend/
   rules/       keyboard unlocks, decoration and rewards
   queries/     PostgreSQL queries by feature
   judge.py     practice code execution and its safety limits
+  sql/         database schema and shop seed data
   data/        question bank
   tests/       unit, database and API tests
 frontend/src/
@@ -73,6 +74,7 @@ frontend/src/
   auth/        signed-in account state
   pages/       screens by route
   components/  shared UI
+    keyboard/  keyboard, individual keys and decoration picker
   lib/         keyboard and shop helpers
   assets/      images
 docs/          architecture and database guides

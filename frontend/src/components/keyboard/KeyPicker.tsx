@@ -1,7 +1,7 @@
-import type { ShopItem, KeyDecor } from '../types'
-import { unplaced } from '../types'
-import { SHOP_ITEM_IMAGES } from '../lib/shopImages'
-import grassKeyImg from '../assets/keys/grass_key.png'
+import type { ShopItem, KeyDecor } from '../../types'
+import { unplaced } from '../../types'
+import { SHOP_ITEM_IMAGES } from '../../lib/shopImages'
+import grassKeyImg from '../../assets/keys/grass_key.png'
 
 interface KeyPickerProps {
   keyChar: string

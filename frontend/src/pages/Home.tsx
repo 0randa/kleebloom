@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Problems from './Problems';
 import { useAuth } from '../auth/AuthContext';
-import Keyboard from '../components/Keyboard';
+import Keyboard from '../components/keyboard/Keyboard';
 
 export default function Home() {
     const { me } = useAuth()

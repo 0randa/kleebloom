@@ -3,7 +3,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import CodeEditor from '../components/CodeEditor'
 import TestResults from '../components/TestResults'
 import { useAuth } from '../auth/AuthContext'
-import Keyboard from '../components/Keyboard';
+import Keyboard from '../components/keyboard/Keyboard';
 import { getQuestion, runCode, submitCode } from '../api/questions'
 import { ApiError } from '../api/client'
 import type { QuestionDetail, TestResult } from '../types'

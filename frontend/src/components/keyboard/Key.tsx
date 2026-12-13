@@ -1,4 +1,4 @@
-import type { KeyState } from '../lib/keyboard'
+import type { KeyState } from '../../lib/keyboard'
 
 interface KeyProps {
   label: string

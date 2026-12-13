@@ -7,7 +7,7 @@ bcrypt-hashed and checked in [`security.py`](../backend/security.py), and login
 sessions are plain rows in the `sessions` table, not JWTs from a third-party
 provider.
 
-Schema is applied by running [`schema.sql`](../backend/schema.sql) directly - that's
+Schema is applied by running [`schema.sql`](../backend/sql/schema.sql) directly - that's
 the source of truth; this doc is a readable summary of it. To change a table,
 edit `schema.sql` and re-run `uv run python reset_db.py`, which drops and
 rebuilds every table (see the root [README](../README.md) for the full
@@ -523,6 +523,6 @@ Not farm-related, nothing reads or writes these:
 
 ---
 
-The full, authoritative SQL lives in [`schema.sql`](../backend/schema.sql) - that's
+The full, authoritative SQL lives in [`schema.sql`](../backend/sql/schema.sql) - that's
 what [`reset_db.py`](../backend/reset_db.py) runs (along with `seed.sql` and
 `load_questions.py`) to rebuild the database from scratch.

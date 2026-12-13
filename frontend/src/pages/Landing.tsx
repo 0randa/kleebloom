@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import Keyboard from '../components/Keyboard'
+import Keyboard from '../components/keyboard/Keyboard'
 
 // just for the marketing shot - a full-looking keyboard, nobody's real one
 const DEMO_KEYS = 'qwertyuiopasdfghjkl;zxcvbnm'.split('')

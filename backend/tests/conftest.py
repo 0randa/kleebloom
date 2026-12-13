@@ -10,16 +10,14 @@ schema rebuilt once per test run.
 Tests in tests/unit/ don't touch the database at all and work without it.
 """
 
-import pathlib
-
 import psycopg
 import pytest
 from httpx import ASGITransport, AsyncClient
 
 import load_questions
 from db import get_conn
+from reset_db import rebuild_schema
 
-BACKEND_DIR = pathlib.Path(__file__).parent.parent
 TEST_DB = "trainee_hunter_test"
 ADMIN_URL = "postgresql://app:app@localhost:5432/postgres"
 TEST_URL = f"postgresql://app:app@localhost:5432/{TEST_DB}"
@@ -44,8 +42,7 @@ def test_database() -> str:
 
     with psycopg.connect(TEST_URL) as connection:
         with connection.cursor() as cursor:
-            cursor.execute((BACKEND_DIR / "schema.sql").read_text())
-            cursor.execute((BACKEND_DIR / "seed.sql").read_text())
+            rebuild_schema(cursor)
 
     load_questions.database_url = lambda: TEST_URL
     load_questions.load()

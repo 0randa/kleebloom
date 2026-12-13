@@ -1,6 +1,6 @@
 import { useAuth } from '../auth/AuthContext'
 import ProgressBar from '../components/ProgressBar'
-import Keyboard from '../components/Keyboard'
+import Keyboard from '../components/keyboard/Keyboard'
 import { useNavigate } from 'react-router-dom'
 import { logout } from '../api/auth'
 import { useCallback, useEffect, useState } from 'react'

@@ -45,7 +45,7 @@ That transaction boundary matters when two writes must succeed together.
 
 ## What the database guarantees
 
-The [schema](../backend/schema.sql) uses keys and constraints for rules that
+The [schema](../backend/sql/schema.sql) uses keys and constraints for rules that
 must hold even when requests overlap.
 
 | Relationship | Guarantee |

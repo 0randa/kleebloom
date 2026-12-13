@@ -3,16 +3,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import Key from './Key'
 import KeyPicker from './KeyPicker'
-import { KEY_LAYOUT, keyState } from '../lib/keyboard'
-import { SHOP_ITEM_IMAGES } from '../lib/shopImages'
-import { getDecor, setSkin, setAccessory, unlockKey } from '../api/keyboard'
-import { listInventory } from '../api/shop'
-import { getToken, ApiError } from '../api/client'
-import type { KeyDecor, ShopItem } from '../types'
+import { KEY_LAYOUT, keyState } from '../../lib/keyboard'
+import { SHOP_ITEM_IMAGES } from '../../lib/shopImages'
+import { getDecor, setSkin, setAccessory, unlockKey } from '../../api/keyboard'
+import { listInventory } from '../../api/shop'
+import { getToken, ApiError } from '../../api/client'
+import type { KeyDecor, ShopItem } from '../../types'
 
 
-import grassKeyImg from '../assets/keys/grass_key.png'
-import woodKeyImg from '../assets/keys/wood_key.png'
+import grassKeyImg from '../../assets/keys/grass_key.png'
+import woodKeyImg from '../../assets/keys/wood_key.png'
 
 interface KeyboardProps {
   // which keys are unlocked. comes straight off /users/me

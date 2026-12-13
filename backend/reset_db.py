@@ -14,18 +14,19 @@ import psycopg
 import load_questions
 from db import database_url
 
-HERE = pathlib.Path(__file__).parent
+SQL_DIR = pathlib.Path(__file__).parent / "sql"
 
 
-def run_sql_file(cursor: psycopg.Cursor, name: str) -> None:
-    cursor.execute((HERE / name).read_text(encoding="utf-8"))
+def rebuild_schema(cursor: psycopg.Cursor) -> None:
+    """Drop and recreate tables, then load the shop catalog."""
+    for name in ("schema.sql", "seed.sql"):
+        cursor.execute((SQL_DIR / name).read_text(encoding="utf-8"))
 
 
 def reset() -> None:
     with psycopg.connect(database_url()) as connection:
         with connection.cursor() as cursor:
-            run_sql_file(cursor, "schema.sql")
-            run_sql_file(cursor, "seed.sql")
+            rebuild_schema(cursor)
     print("schema rebuilt, shop seeded")
 
     load_questions.load()
