@@ -23,7 +23,7 @@ async def get_room(
 ) -> dict | None:
     sql = "select * from rooms where code = %s"
     if for_update:
-        # Serialize joins and submissions for this room until the request commits.
+        # Other writers for this room wait until this transaction commits or rolls back.
         sql += " for update"
     return await (await conn.execute(sql, (code,))).fetchone()
 
@@ -141,6 +141,7 @@ async def save_turn(
 
 
 async def advance_round(conn: psycopg.AsyncConnection[DictRow], room_id: UUID) -> int:
+    # The caller still holds the room lock from counting this round's submissions.
     row = await (
         await conn.execute(
             "update rooms set round = round + 1 where id = %s returning round",

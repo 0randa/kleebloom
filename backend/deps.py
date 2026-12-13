@@ -10,6 +10,7 @@ import queries.sessions
 from db import get_conn
 from models import User
 
+# FastAPI reuses this connection for authentication and the route within one request.
 Conn = Annotated[psycopg.AsyncConnection[DictRow], Depends(get_conn)]
 
 

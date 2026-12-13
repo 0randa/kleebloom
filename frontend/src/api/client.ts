@@ -1,3 +1,4 @@
+// In development, Vite strips /api before forwarding requests to FastAPI.
 const BASE = '/api'
 const TOKEN_KEY = 'token'
 

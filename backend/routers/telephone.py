@@ -6,6 +6,7 @@ from deps import Conn, CurrentUser
 from models import TelephoneTurnRequest
 import queries.telephone
 
+# Round 0 is the lobby, rounds 1–4 alternate writing and describing, and 5 reveals the chains.
 router = APIRouter(prefix="/rooms", tags=["telephone"])
 
 
@@ -35,7 +36,7 @@ async def create_room(conn: Conn, user: CurrentUser):
 async def join_room(code: str, conn: Conn, user: CurrentUser):
     room = await get_room_or_404(conn, code, for_update=True)
 
-    # already seated (e.g. after a refresh), so there's nothing to add
+    # Check membership first so a returning player can rejoin even when the room is full.
     if await queries.telephone.get_player(conn, room["id"], user.id) is not None:
         return room
 
@@ -43,6 +44,7 @@ async def join_room(code: str, conn: Conn, user: CurrentUser):
     if len(players) >= 4:
         raise HTTPException(status_code=409, detail="Room is full")
 
+    # Players never leave, so the roster size is the next free seat (0–3).
     await queries.telephone.add_player(conn, room["id"], user.id, seat=len(players))
     if len(players) == 3:
         room = await queries.telephone.start_room(conn, room["id"])
@@ -94,6 +96,7 @@ async def get_room(code: str, conn: Conn, user: CurrentUser):
 async def submit_turn(code: str, body: TelephoneTurnRequest, conn: Conn, user: CurrentUser):
     room = await get_room_or_404(conn, code, for_update=True)
     player = await get_player_or_403(conn, room, user)
+    # A delayed retry must never count as a submission for the next round.
     if body.round != room["round"]:
         raise HTTPException(status_code=409, detail="This round is not active")
 

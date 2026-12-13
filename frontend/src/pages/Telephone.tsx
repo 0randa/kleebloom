@@ -61,7 +61,7 @@ function RoundScreen({ room }: { room: TelephoneRoom }) {
     if (player.seat === nextSeat) nextName = player.username
     if (previousTurn && player.seat === previousTurn.seat) previousName = player.username
   }
-  // the server is the record, so a refresh after handing in still shows the waiting state
+  // Local state shows the wait immediately. The server flag restores it after a refresh.
   const isHandedIn = handedIn || room.has_submitted
 
   let heading = 'What does this code do?'
@@ -193,6 +193,7 @@ export default function Telephone() {
     void refreshRoom()
     const interval = setInterval(refreshRoom, 2000)
     return () => {
+      // Clearing the timer stops future polls, but an earlier request may still finish.
       cancelled = true
       clearInterval(interval)
     }
